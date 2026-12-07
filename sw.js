@@ -1,5 +1,5 @@
 // Offline support: the app shell is cached on install; Google Fonts are cached on first use.
-const VERSION = "provision-v23";
+const VERSION = "provision-v25";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 

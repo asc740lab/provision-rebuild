@@ -39,6 +39,16 @@ Upload `index.html`, `sw.js`, `manifest.webmanifest`, the icons, `README.md` and
 
 ## Release notes
 
+### v25
+
+- CFC question: no longer says "only". The CFC earns all its income in Country X with no U.S. business, and the answer is inclusions such as NCTI and subpart F.
+- Service worker cache: provision-v25.
+
+### v24
+
+- Worksheet 3: the beginning net DTA/(DTL) is broken out into the temporary difference DTA/(DTL) and the NOL DTA, in the givens and in the deferred expense question.
+- Service worker cache: provision-v24.
+
 ### v23 (review of v22)
 
 - Rate rec categories follow ASU 2023-09: the categories from changes in tax laws or rates through nontaxable or nondeductible items cover U.S. federal items only. The state rate change line now goes in state and local income tax, and the CFC nondeductible expenses and the permanent GAAP adjustment go in foreign tax effects only.
