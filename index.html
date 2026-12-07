@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make Tax Provision Fun</title>
+<meta name="description" content="Build a full ASC 740 provision one worksheet at a time. A practice game.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15120e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Provision Fun">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a reviewer's workpaper turned into a campaign; calm, exact, rewarding when it ties.
+   IDEA: one company, a full provision built part by part; each part has to tie out before the next unlocks.
+   PICTURE: part 1 is the book-to-tax reconciliation; items classified and adjusted, landing on the draft return.
+   COLOUR and TYPE: white, ink #14110f, ultramarine for the player's entries; Spectral titles, Inter tabular figures.
+   LAYOUT: modest title, toolbar, facts on the left, sticky rollforward and tie-out on the right; stacks under 980px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15120e);--ink:light-dark(#14110f,#e6ddce);--mut:light-dark(#5d6170,#a3998a);
+--rule:light-dark(#d9dbe2,#352e25);--paper:light-dark(#fbfbfd,#1b1712);--acc:light-dark(#1d2bd8,#e0a15c);--onacc:light-dark(#ffffff,#1a140d);
+--tint:light-dark(#eef0ff,#2b2318);--tint2:light-dark(#f5f6fb,#211b14);--bad:light-dark(#c0262d,#ec7f6d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+.mbar{display:none}
+@media(max-width:980px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .mbar{display:flex;align-items:center;gap:14px;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--rule);
+  padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font-variant-numeric:tabular-nums}
+ .mbar div{display:flex;flex-direction:column;line-height:1.2}
+ .mbar span{font-size:12px;color:var(--mut)}
+ .mbar b{font-size:20px;white-space:nowrap}
+ .mbar .g{color:var(--bad)}.mbar .g.zero{color:var(--acc)}
+ .mbar .meter{flex:1;margin:0}
+}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.top{padding-bottom:8px;max-width:1340px;margin:0 auto}
+h1{font:500 clamp(32px,4.5vw,48px)/1.05 Spectral,Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.lede{margin:0;max-width:72ch;color:var(--mut)}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;max-width:1340px;margin:0 auto;padding-top:20px;align-items:start}
+@media(max-width:1100px){.play{grid-template-columns:minmax(0,1fr) 380px}}
+@media(max-width:980px){.play{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;border-radius:0}
+.seg button+button{border-left:1px solid var(--rule)}
+button,select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--tint2)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.stat{margin-left:auto;display:flex;gap:16px;color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b{color:var(--ink);font-weight:600}
+.wp{border:1px solid var(--rule);border-radius:14px;background:var(--paper);overflow:hidden}
+.wph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding:16px 18px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--mut)}
+.wph b{color:var(--ink);font-weight:600;font-size:15px}
+.given{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.given div{padding:14px 18px;border-right:1px solid var(--rule)}
+.given div:last-child{border-right:0}
+.given span{display:block;font-size:13px;color:var(--mut)}
+.given b{font:600 clamp(20px,2.4vw,26px)/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;padding:14px 18px;border-bottom:1px solid var(--rule);align-items:center;position:relative}
+.ln .tx{font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.io button{min-height:40px;padding:0 12px;font-size:14px}
+.io button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{font-size:14px;padding:0 10px;max-width:250px;min-height:40px}
+.ch{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ch[hidden]{display:none}
+.ch button{text-align:left;font:400 14px/1.4 Inter,sans-serif;font-variant-numeric:tabular-nums;padding:9px 12px;min-height:44px}
+.ch button .je{display:block}
+.ch button .je b{font-weight:600;display:inline-block;width:1.6em;color:var(--mut)}
+.ch button[aria-pressed=true]{border-color:var(--acc);background:var(--tint);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ch button[aria-pressed=true] .je b{color:var(--acc)}
+.ch button:disabled{cursor:default}
+.ch button:disabled:not([aria-pressed=true]){opacity:.45}
+.ln button:disabled:hover{background:inherit}
+.ln.ok::before,.ln.hint::before{content:"✓";position:absolute;left:4px;top:12px;font-size:12px;font-weight:600;color:var(--acc)}
+.ln.hint::before{content:"H"}
+.ln.bad{box-shadow:inset 3px 0 0 var(--bad)}
+.ln .why{grid-column:1/-1;font-size:13px;color:var(--mut);margin:0}
+.ln.bad .why{color:var(--bad)}
+.msg{margin:0;padding:12px 18px;min-height:48px;font-size:15px}
+.msg.win{background:var(--tint);font-weight:500}
+aside{position:sticky;top:16px}
+@media(max-width:980px){aside{position:static}}
+aside h2{font:600 22px/1.2 Spectral,Georgia,serif;margin:0 0 12px}
+.card{border:1px solid var(--rule);border-radius:14px;padding:18px;margin-bottom:18px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.kv b{text-align:right;white-space:nowrap}
+.kv .ok{color:var(--acc)}.kv .no{color:var(--bad)}
+.gap{font:600 30px/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--bad);margin:12px 0 4px;white-space:nowrap}
+.gap.zero{color:var(--acc)}
+.meter{height:8px;border-radius:4px;background:var(--tint2);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:11.5px;color:var(--mut);font-weight:600;line-height:1.25;vertical-align:bottom}
+tr.b td{font-weight:600}
+tr.t td{font-weight:600;border-top:2px solid var(--ink)}
+tr.chk td{color:var(--bad);font-weight:600}
+tr.chk td.z{color:var(--acc)}
+tr.un td:first-child{color:var(--bad)}
+td.dim{color:var(--mut)}
+.disc{display:none;max-width:1340px;margin:0 auto;padding-top:0}
+.disc.on{display:block}
+.disc h2{font:600 26px/1.2 Spectral,Georgia,serif;margin:0 0 6px}
+.disc p{color:var(--mut);margin:0 0 14px;max-width:74ch;font-size:15px}
+.disc .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:980px){.disc .grid2{grid-template-columns:minmax(0,1fr)}}
+.disc table th,.disc table td{font-size:15px;padding:10px 12px}
+.scroll{overflow-x:auto}
+.foot{max-width:1340px;margin:0 auto;padding-top:0;font-size:13px;color:var(--mut)}
+@media(max-width:700px){.ch{grid-template-columns:minmax(0,1fr)}.ln{grid-template-columns:minmax(0,1fr)}.ctl{justify-content:flex-start}select{max-width:100%;flex:1 1 100%}.given{grid-template-columns:minmax(0,1fr)}.given div{border-right:0;border-bottom:1px solid var(--rule)}.stat{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.chaps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0}
+.chaps li{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--mut)}
+.chaps li b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--rule);font-size:12px;flex:none}
+.chaps li.on{border-color:var(--acc);color:var(--ink);background:var(--tint)}
+.chaps li.on b{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.chaps li.done b{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chaps li i{font-style:normal;font-size:11.5px;color:var(--mut)}
+@media(max-width:980px){.chaps{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.chaps li{flex:none;white-space:nowrap}}
+.case{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.case b{color:var(--ink);font-weight:600}
+.case form{display:flex;gap:8px;margin:0}
+.case input{font:500 15px Inter,sans-serif;min-height:40px;width:110px;padding:0 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+.case button{min-height:40px;padding:0 14px;font-size:14px}
+#lines .ln{grid-template-columns:minmax(0,1fr)}
+#lines .ctl{justify-content:flex-start}
+.ch button.amt{font-size:15px;font-weight:500}
+tr.h td{font-size:11.5px;color:var(--mut);font-weight:600;padding-top:14px;border-bottom:0;text-align:left}
+td.ind{padding-left:16px}
+tr.sub td{color:var(--mut)}
+.next{border:1px dashed var(--rule);border-radius:14px;padding:16px 18px;margin-top:18px;max-width:74ch}
+.next h3{font:600 20px/1.2 Spectral,Georgia,serif;margin:0 0 6px}
+.next p{margin:0 0 12px;font-size:15px}
+.next .row{display:flex;flex-wrap:wrap;gap:10px}
+.stp{padding:14px 18px;border-bottom:1px solid var(--rule);position:relative}
+.stp .tx{font-size:15px;margin-bottom:10px}
+.stp.ok::before,.stp.hint::before{content:"✓";position:absolute;left:4px;top:12px;font-size:12px;font-weight:600;color:var(--acc)}
+.stp.hint::before{content:"H"}
+.stp .ch{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stp .ch.one{grid-template-columns:minmax(0,1fr)}
+.stp .ch button.x{border-color:var(--bad);color:var(--bad);opacity:.75}
+.stp .ch button.r{border-color:var(--acc);background:var(--tint);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);opacity:1}
+.stp .why{font-size:13px;color:var(--mut);margin:8px 0 0}
+.stp .why.bad{color:var(--bad)}
+.intro{padding:14px 18px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--mut);margin:0}
+.chaps li.btn{cursor:pointer}
+.chaps li.lock{opacity:.7}
+.card h3{font:600 15px/1.2 Inter,sans-serif;margin:0 0 8px}
+.kv span{color:var(--mut)}
+@media(max-width:700px){.stp .ch{grid-template-columns:minmax(0,1fr)}}
+.ln .tx small{display:block;color:var(--mut);font-size:13px}.ln .ctl{align-items:center}.stp .ch button .e{font-weight:400;color:var(--mut)}.stp .ch.one button{text-align:left}.stp .ch button.r .e{color:inherit;opacity:.85}
+.amt .e{font-weight:400;color:var(--mut)}.amt[aria-pressed="true"] .e{color:inherit;opacity:.85}
+.best{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--acc);color:var(--onacc);font-size:12px;font-weight:600;vertical-align:middle}
+.saves{list-style:none;margin:0;padding:0;font-size:14px}
+.saves li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.saves li:last-child{border-bottom:0}.saves li:hover b{color:var(--acc)}
+.saves li span{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.saves li.cur b{color:var(--acc)}
+.bests{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:13.5px;margin-top:10px;font-variant-numeric:tabular-nums}
+.bests span{color:var(--mut)}
+.msg.win{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.98);background:var(--acc);color:var(--onacc)}100%{transform:none}}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media(prefers-reduced-motion:reduce){.msg.win{animation:none}}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+#theme{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:40px}
+#theme svg{width:16px;height:16px}
+#reset{width:100%;margin-top:14px;font-size:14px;min-height:40px;color:var(--mut)}
+#reset.arm{color:var(--bad);border-color:var(--bad)}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="hd"><h1>Make Tax Provision Fun</h1><button id="theme" type="button" aria-pressed="false"></button></div>
+  <p class="lede" id="lede"></p>
+  <ol class="chaps" id="chaps" aria-label="Worksheets"></ol>
+</header>
+
+<main class="band play">
+  <section>
+    <div class="case">
+      <span>Case <b id="caseNo"></b> · <b id="coName"></b></span>
+      <form id="caseF"><input id="caseIn" inputmode="numeric" placeholder="Case #" aria-label="Case number"><button type="submit">Open</button></form>
+      <button id="copyLink" type="button">Copy case link</button>
+      <div class="seg" role="group" aria-label="Provision scope" style="margin-left:auto">
+        <button data-s="dom">Domestic</button><button data-s="multi">Multinational</button>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Difficulty">
+        <button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button>
+      </div>
+      <button id="new" class="pri">New case</button>
+      <button id="hint">Hint</button>
+      <button id="check">Check</button>
+      <div class="stat"><span>Time <b id="time">0:00</b></span><span>Hints <b id="hints">0</b></span><span>Errors <b id="errs">0</b></span></div>
+    </div>
+    <div class="wp">
+      <div class="wph"><div><b id="wpT"></b></div><div id="wpS"></div></div>
+      <div class="given" id="given1">
+        <div><span>Pre-tax book income</span><b id="gB"></b></div>
+        <div><span>Taxable income before state tax and NOL</span><b id="gT"></b></div>
+        <div><span>Book/tax difference</span><b id="gD"></b></div>
+      </div>
+      <p class="intro" id="intro" hidden></p>
+      <div id="lines"></div>
+      <div id="steps"></div>
+      <p id="msg" class="msg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card" id="cRec"><h2 id="recH">Your reconciliation</h2><div class="scroll"><table id="rf"></table></div></div>
+    <div class="card" id="cTie">
+      <h2>Tie-out</h2>
+      <div class="kv" id="ties"></div>
+      <div class="gap" id="sGap">0</div>
+      <div style="font-size:13px;color:var(--mut)">Unexplained difference</div>
+      <div class="meter" aria-hidden="true"><i id="sBar"></i></div>
+      <div style="font-size:13px;color:var(--mut);margin-top:6px" id="sProg"></div>
+    </div>
+    <div class="card" id="cGiv" style="display:none"><h2>Givens</h2><div class="kv" id="giv"></div></div>
+    <div class="card" id="cWork" style="display:none"><h2>Your worksheet</h2><div class="scroll"><table id="wk"></table></div><div class="meter" aria-hidden="true"><i id="wBar"></i></div></div>
+    <div class="card" id="cSaves"><h2>Your cases</h2><ul class="saves" id="saves"></ul><div class="bests" id="bests"></div><button id="reset" type="button">Start fresh</button></div>
+  </aside>
+</main>
+
+<section class="band disc" id="disc">
+  <h2 id="dH">Worksheet completed</h2>
+  <p id="dP"></p>
+  <div class="grid2">
+    <div class="scroll"><table id="dTbl"></table></div>
+    <div class="scroll"><table id="dSum"></table></div>
+  </div>
+  <div class="next">
+    <h3 id="nxH"></h3>
+    <p id="nxP"></p>
+    <div class="row" style="margin-top:14px"><button id="cont" class="pri" type="button">Continue</button><button id="copyRes" type="button">Copy my result</button><button id="again" type="button">Try another case</button></div>
+  </div>
+</section>
+<canvas id="conf" aria-hidden="true"></canvas>
+<div class="mbar" aria-hidden="true">
+  <div><span id="mL1">Unexplained</span><b class="g" id="mGap">0</b></div>
+  <div><span id="mL2">Lines done</span><b id="mDone">0</b></div>
+  <div class="meter"><i id="mBar"></i></div>
+</div>
+<p class="band foot" id="foot">Practice data for learning only, not tax advice. OBBBA changes are included.</p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const n=v=>Math.abs(v).toLocaleString("en-US");
+const fmt=v=>v===0?"–":v<0?"("+n(v)+")":n(v);
+const fmtS=v=>v===0?"–":v<0?"("+n(v)+")":"+"+n(v);
+const d=v=>(v<0?"($":"$")+n(v)+(v<0?")":"");
+const lab=v=>v>0?"Add back "+n(v):v<0?"Deduct "+n(v):"No adjustment";
+const pc=x=>(Math.round(x*100)/100)+"%";
+const per=(b,r)=>Math.round(b*r/100);
+const rd=(x,u)=>Math.round(x/u)*u;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rnd=Math.random;
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const take=(a,k)=>shuffle(a.slice()).slice(0,k);
+const CO="ASC 740 Lab";
+
+/* ---------- Worksheet 1 generators ---------- */
+const REV="Wrong direction. Work out whether taxable income ends up above or below book income for this item.";
+const TE="That's the tax effect at 21%. The adjustment is made on pre-tax amounts.";
+const NONE="There is a difference here, so an adjustment is needed.";
+const CW={P:"This one is permanent: it never reverses, so it changes the effective tax rate and creates no deferred tax.",T:"This one is temporary: it reverses in a later year, so it creates a deferred tax asset or liability and doesn't change the effective tax rate.",N:"This one has no difference: book and tax treat it the same way in the same year."};
+function mk(lb,t,cls,adj,ae,why,ds){const seen=new Set([adj]),opts=[{v:adj,why:"",e:ae}];
+ for(const[v,w,e]of[...ds,[0,NONE],[-adj,REV,ae?"−("+ae+")":null]]){if(opts.length>=4)break;if(!seen.has(v)){seen.add(v);opts.push({v,why:w,e:e||null})}}
+ return{lab:lb,t,cls,adj,why,opts:shuffle(opts)}}
+const meals=()=>{const M=ri(4,16)*100,h=M/2;return mk("Business meals",`The company recorded $${n(M)} of client meals in SG&A. They were business meals, not entertainment.`,"P",h,`${n(M)} × 50%`,`Business meals are 50% deductible, so half of the $${n(M)} is added back: ${n(h)}. The disallowed half never reverses, so it's permanent.`,[[M,"That treats meals as fully nondeductible. Business meals are 50% deductible.",`${n(M)} × 100%`],[0,NONE],[per(h,21),TE,`${n(h)} × 21%`]])};
+const entertain=()=>{const E=ri(2,9)*100;return mk("Client entertainment",`The company recorded $${n(E)} of client entertainment (event tickets and hospitality) in SG&A.`,"P",E,`${n(E)} × 100%`,`Entertainment expenses are nondeductible, so the full $${n(E)} is added back. It never reverses, so it's permanent.`,[[E/2,"Only meals are 50% deductible. Entertainment isn't deductible at all.",`${n(E)} × 50%`],[0,NONE],[-E,REV,`${n(E)} × −100%`]])};
+const fine=()=>{const F=ri(2,8)*100;return mk("Government penalty",`The company paid a $${n(F)} penalty to a federal regulator for a violation of law and expensed it in SG&A.`,"P",F,`${n(F)} × 100%`,`Fines and penalties paid to a government for a violation of law aren't deductible, so the full $${n(F)} is added back, and it never reverses.`,[[0,"Penalties paid to a government aren't deductible, so there's an adjustment."],[F/2,"There's no partial deduction. The whole penalty is nondeductible.",`${n(F)} × 50%`],[-F,REV,`${n(F)} × −100%`]])};
+const muni=()=>{const I=ri(2,9)*100;return mk("Municipal bond interest",`The company earned $${n(I)} of interest on state and local government bonds. It's included in book income.`,"P",-I,`${n(I)} × −100%`,`Interest on state and local bonds is exempt from federal tax, so it's deducted from book income and never taxed. A permanent difference.`,[[0,"Municipal bond interest is exempt from federal tax, so there's an adjustment."],[I,REV,`${n(I)} × 100%`],[-per(I,21),TE,`${n(I)} × −21%`]])};
+const c162m=()=>{const a=ri(15,35)*100,b=ri(12,25)*100,adj=a-1000+b-1000;return mk("Executive pay over $1M",`Cash compensation expensed for the CEO and the CFO, both covered employees, was $${n(a)} and $${n(b)}. The deduction is capped at $1,000 per covered employee.`,"P",adj,`(${n(a)} − 1,000) + (${n(b)} − 1,000)`,`The deduction for each covered employee is capped at $1,000, so the excess is nondeductible: (${n(a)} − 1,000) + (${n(b)} − 1,000) = ${n(adj)}. It never reverses.`,[[a+b,"That disallows all of the pay. Only the excess over $1,000 per person is nondeductible.",`${n(a)} + ${n(b)}`],[a-1000,"That covers only one of the two executives.",`${n(a)} − 1,000`],[2000,"That's the amount that is deductible ($1,000 × 2), not the disallowed excess.",`1,000 × 2`]])};
+const lobby=()=>{const L=ri(1,6)*100;return mk("Lobbying",`The company paid $${n(L)} to a lobbying firm to influence pending federal legislation and expensed it.`,"P",L,`${n(L)} × 100%`,`Lobbying costs aren't deductible, so the full $${n(L)} is added back. It never reverses.`,[[0,NONE],[L/2,"There's no partial deduction for lobbying. The whole amount is nondeductible.",`${n(L)} × 50%`],[-L,REV,`${n(L)} × −100%`]])};
+const dep=()=>{const D=ri(15,45)*100,T=D+ri(10,50)*100,x=T-D;return mk("Depreciation",`Book depreciation was $${n(D)}. Tax depreciation was $${n(T)}, including 100% bonus depreciation on equipment acquired and placed in service this year.`,"T",-x,`−(${n(T)} − ${n(D)})`,`Tax deducts more than book now and the difference reverses as the assets age: tax ${n(T)} − book ${n(D)} = ${n(x)} deducted from book income. A temporary difference.`,[[-T,"Book depreciation is already deducted in book income, so only the excess of tax over book is the adjustment.",`−${n(T)}`],[x,REV,`${n(T)} − ${n(D)}`],[-D,"That's book depreciation, which is already in book income.",`−${n(D)}`]])};
+const bonus=()=>{const Ab=ri(8,25)*100;let dd=ri(-6,10)*100;if(dd===0)dd=300;const Ae=Ab+dd;
+ const it=mk("Accrued bonuses",`The accrued bonus liability ${dd>0?"grew":"fell"} from $${n(Ab)} to $${n(Ae)}. The bonuses are paid more than 2½ months after year end, so they're deductible only when paid.`,"T",dd,`${n(Ae)} − ${n(Ab)}`,dd>0?`Book deducts when accrued but tax deducts when paid. The accrual grew by ${n(dd)}, so book deducted ${n(dd)} more than tax: add it back. It reverses when paid.`:`The accrual fell by ${n(-dd)}, so tax deducted ${n(-dd)} more than book (payments exceeded the new accrual): deduct it. It's a timing difference.`,[[Ae,"That's the ending balance. Only this year's change in the accrual is the adjustment.",`${n(Ae)} − 0`],[Ab,"That's the beginning balance, not the change.",`${n(Ab)} − 0`],[-dd,REV,`${n(Ab)} − ${n(Ae)}`]]);it.cb=Ab;return it};
+const warranty=()=>{const W=ri(8,25)*100;let P=W+ri(-5,5)*100;if(P===W)P=W+200;const adj=W-P;return mk("Warranty reserve",`Warranty expense recorded in the year was $${n(W)}. Warranty claims actually paid were $${n(P)}. Warranty costs are deductible when paid.`,"T",adj,`${n(W)} − ${n(P)}`,`Tax deducts what's paid, so the adjustment is expense less payments: ${n(W)} − ${n(P)} = ${fmtS(adj).replace("+","")}. The reserve reverses as claims are paid, so it's temporary.`,[[W,"That's the book expense. Tax deducts claims paid, so the adjustment is the difference.",`${n(W)} − 0`],[P,"That's the cash paid. The adjustment is expense less claims paid.",`${n(P)} − 0`],[-adj,REV,`${n(P)} − ${n(W)}`]])};
+const baddebt=()=>{const E=ri(5,15)*100;let W=E+ri(-4,4)*100;if(W===E)W=E+100;const adj=E-W;return mk("Bad debt allowance",`Bad debt expense (the increase in the allowance) was $${n(E)}. Customer balances actually written off were $${n(W)}.`,"T",adj,`${n(E)} − ${n(W)}`,`Tax allows a deduction only when a specific account is written off, so the adjustment is expense less write-offs: ${n(E)} − ${n(W)} = ${fmtS(adj).replace("+","")}. It reverses when accounts are written off.`,[[E,"That's the book expense. Tax deducts write-offs, so the adjustment is the difference.",`${n(E)} − 0`],[W,"That's the write-offs. The adjustment is expense less write-offs.",`${n(W)} − 0`],[-adj,REV,`${n(W)} − ${n(E)}`]])};
+const fv=()=>{const G=ri(5,25)*100;return mk("Unrealized gain",`Equity securities carried at fair value (ASC 321) had an unrealized gain of $${n(G)} in book income. They haven't been sold.`,"T",-G,`${n(G)} × −100%`,`Gains are taxed when realized. The unrealized gain is deducted now and comes back when the securities are sold. A temporary difference.`,[[0,NONE],[G,REV,`${n(G)} × 100%`],[-per(G,21),TE,`${n(G)} × −21%`]])};
+const sw=()=>{const S=ri(10,30)*100,A=ri(2,6)*100,x=S-A;return mk("Software development",`The company capitalized $${n(S)} of internal-use software development costs for book and recorded $${n(A)} of amortization. For tax, the company deducts the development costs currently.`,"T",-x,`−(${n(S)} − ${n(A)})`,`Tax deducts the full ${n(S)} now while book deducts only ${n(A)} of amortization: deduct ${n(S)} − ${n(A)} = ${n(x)}. It reverses as book amortizes the asset.`,[[-S,"Book amortization is already deducted in book income, so only the excess is the adjustment.",`−${n(S)}`],[x,REV,`${n(S)} − ${n(A)}`],[-A,"That's book amortization, which is already in book income.",`−${n(A)}`]])};
+const legal=()=>{const L=ri(5,20)*100;return mk("Litigation accrual",`The company accrued $${n(L)} for a pending lawsuit settlement it considers probable (ASC 450). Nothing was paid this year.`,"T",L,`${n(L)} × 100%`,`Book expenses the accrual now, but tax deducts the settlement only when it's paid, so the ${n(L)} is added back. It reverses when paid.`,[[0,NONE],[-L,REV,`${n(L)} × −100%`],[per(L,21),TE,`${n(L)} × 21%`]])};
+const bank=()=>{const X=ri(2,10)*100;return mk("Bank interest",`The company earned $${n(X)} of interest on bank deposits and recorded it in book income.`,"N",0,null,`Bank interest is taxable when earned, the same as in book. There's no difference, so nothing to adjust.`,[[-X,"That treats the interest as exempt. Interest on bank deposits is taxable."],[X,"It's already in book income at that amount, so adding it would double count."]])};
+const cust=()=>{const A=ri(4,12)*100;return mk("Insurance",`The company paid $${n(A)} of property and liability insurance premiums covering this year and expensed them.`,"N",0,null,`Premiums for this year's coverage are expensed for book and deducted for tax in the same year, so there's no difference.`,[[A,"The premiums are deductible, so there's nothing to add back."],[-A,"The premiums are already deducted in book income. Deducting them again would double count."]])};
+const rent=()=>{const R=ri(6,18)*100;return mk("Rent",`Rent of $${n(R)} was paid evenly through the year on an office lease, and expensed the same way for book and tax.`,"N",0,null,`Book and tax deduct the same rent in the same year, so there's no difference.`,[[R,"The rent is deductible, so it's not added back."],[-R,"The rent is already deducted in book income. There's nothing more to deduct."]])};
+const audit=()=>{const X=ri(10,40)*100;return mk("Audit and legal fees",`The company paid $${n(X)} of outside audit and legal fees for ordinary operations. Book expensed them in SG&A, and tax deducts them in the same year.`,"N",0,null,`Ordinary fees like these are expensed for book and deductible for tax in the same year, so book income and taxable income already match. There's no adjustment.`,[[X,"The fees are deductible, so there's nothing to add back."],[-X,"The fees are already deducted in book income. Deducting them again would double count."]])};
+const PEASY=[meals,entertain,fine,muni],PALL=[...PEASY,c162m,lobby];
+const TEASY=[dep,bonus,warranty],TALL=[...TEASY,baddebt,fv,sw,legal];
+const NO=[bank,cust,rent,audit];
+const LV={easy:{p:2,t:3,n:1,pp:PEASY,tp:TEASY},medium:{p:3,t:4,n:1,pp:PALL,tp:TALL},hard:{p:4,t:5,n:2,pp:PALL,tp:TALL}};
+const LI={easy:1,medium:2,hard:3};
+function gen(no,diff){
+ rnd=mulberry32((no*2654435761+LI[diff]*40503)>>>0);for(let i=0;i<4;i++)rnd();
+ const L=LV[diff];ri(0,9);
+ const items=shuffle([...take(L.pp,L.p),...take(L.tp,L.t),...take(NO,L.n)].map(f=>f()));
+ const sum=items.reduce((s,i)=>s+i.adj,0);
+ let B=ri(80,240)*100,T=B+sum;
+ if(T<2000){B+=Math.ceil((2000-T)/100)*100;T=B+sum}
+ rnd=Math.random;
+ return{no,diff,co:CO,items,B,T};
+}
+
+/* ---------- Model for parts 2 to 6 (separate random streams) ---------- */
+function mkR(no,diff,k){const g=mulberry32((no*2654435761+LI[diff]*40503+k*97531)>>>0);for(let i=0;i<4;i++)g();
+ return{ri:(a,b)=>a+Math.floor(g()*(b-a+1)),pick:a=>a[Math.floor(g()*a.length)],shuf:a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(g()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}}}
+function model(c){
+ const df=c.diff,easy=df==="easy",hard=df==="hard",no=c.no,m={};
+ const r2=mkR(no,df,2),r3=mkR(no,df,3),r4=mkR(no,df,4),r5=mkR(no,df,5),r6=mkR(no,df,6);
+ let P=0,T=0;c.items.forEach(it=>{if(it.cls==="P")P+=it.adj;if(it.cls==="T")T+=it.adj});m.P=P;m.T=T;
+ // part 2
+ m.s=r2.ri(3,7);m.TI0=c.T;m.S=Math.round(m.TI0*m.s/100);m.TI1=m.TI0-m.S;
+ // NOL layers: pre-2018 NOLs deduct first at 100% of taxable income; post-2017 NOLs are limited to 80% of what remains
+ m.nol=[];let rem=m.TI1;
+ if(!easy){
+  const N1=Math.max(300,rd(m.TI1*r2.ri(15,35)/100,100));let A=Math.max(100,rd(N1*r2.ri(40,85)/100,100));if(A>=N1)A=N1-100;
+  m.A382=A;const u1=Math.min(N1,A,rem);m.nol.push({k:"pre382",b:N1,u:u1});rem-=u1;
+  if(hard){const N2=Math.max(100,rd(m.TI1*r2.ri(6,16)/100,100)),u2=Math.min(N2,rem);m.nol.push({k:"pre",b:N2,u:u2});rem-=u2}
+ }
+ m.TIpre=rem;m.lim=Math.round(rem*.8);
+ {const N3=r2.ri(0,1)?Math.max(100,rd(m.lim*r2.ri(50,95)/100,100)):rd(m.lim*r2.ri(110,160)/100,100);m.nol.push({k:"post",b:N3,u:Math.min(N3,m.lim)})}
+ m.N=m.nol.reduce((s,l)=>s+l.b,0);m.Nused=m.nol.reduce((s,l)=>s+l.u,0);
+ m.preUsed=m.nol.filter(l=>l.k!=="post").reduce((s,l)=>s+l.u,0);
+ m.TI2=m.TI1-m.Nused;m.FTpre=Math.round(m.TI2*.21);
+ m.C=0;if(!easy){m.C=Math.max(10,rd(m.FTpre*r2.ri(10,40)/100,10));if(m.C>=m.FTpre)m.C=Math.floor(m.FTpre/20)*10}
+ m.FT=m.FTpre-m.C;m.Cur=m.FT+m.S;
+ m.Pf=rd(m.FT*r2.ri(75,105)/100,10);m.Ps=rd(m.S*r2.ri(75,105)/100,10);m.pay=m.Pf+m.Ps;m.payable=m.Cur-m.pay;
+ // part 3
+ m.cum=[];
+ c.items.forEach(it=>{if(it.cls!=="T")return;
+  const f={"Depreciation":()=>-r3.ri(40,150)*100,"Accrued bonuses":()=>it.cb,"Warranty reserve":()=>r3.ri(8,30)*100,"Bad debt allowance":()=>r3.ri(5,20)*100,"Unrealized gain":()=>-r3.ri(5,30)*100,"Software development":()=>-r3.ri(10,40)*100,"Litigation accrual":()=>r3.ri(0,10)*100}[it.lab];
+  const b=f();m.cum.push({lab:it.lab,beg:b,adj:it.adj,end:b+it.adj})});
+ m.D0=m.cum.reduce((s,x)=>s+x.beg,0);m.D1=m.D0+T;
+ m.r10=2100+m.s*79;m.rate=m.r10/100;
+ // hard: the blended state rate changed this year; the beginning balance was measured at the old rate
+ m.s0=m.s;if(hard){const k=r3.pick([-2,-1,1,2]);m.s0=m.s+k;if(m.s0<2)m.s0=m.s+Math.abs(k)}
+ m.r10o=2100+m.s0*79;m.rate0=m.r10o/100;
+ m.nd0n=Math.round(m.D0*m.r10/10000);m.nd0=Math.round(m.D0*m.r10o/10000);m.nd1=Math.round(m.D1*m.r10/10000);m.rc=m.nd0-m.nd0n;
+ m.nb=Math.round(m.N*.21);m.ne=Math.round((m.N-m.Nused)*.21);
+ m.netBeg=m.nd0+m.nb;m.netEnd=m.nd1+m.ne;m.PD=m.netBeg-m.netEnd;
+ // part 4: U.S. GAAP income is given; one temporary and (medium, hard) one permanent GAAP-to-GAAP adjustment, in the direction local statutory to U.S. GAAP
+ m.rf=r4.pick([250,200,125,100,90,75]);m.Gp=r4.ri(60,140)*100;
+ m.tadj=(r4.ri(0,1)?1:-1)*r4.ri(5,20)*100;
+ m.padj=-(r4.ri(0,1),r4.ri(2,10))*100;
+ m.Nperm=r4.ri(2,10)*100;m.X=r4.ri(4,15)*100;
+ if(m.padj===m.Nperm)m.padj+=100;
+ m.tnm=r4.pick(["Revenue recognition timing","Lease accounting","Inventory costing","Warranty provision timing"]);r4.pick([0,1]);m.pnm="Share-based compensation recorded only under U.S. GAAP";
+ m.Lstat=m.Gp-m.tadj-m.padj;
+ m.LTI=m.Lstat+m.Nperm-m.X;m.Cf=Math.round(m.LTI*m.rf/1000);m.Df=Math.round((m.tadj+m.X)*m.rf/1000);m.Tloc=m.Cf+m.Df;
+ // part 5
+ m.BI=r5.ri(20,80)*100;m.rb=r5.pick([150,210,250,300]);m.Fb=Math.round(m.BI*m.rb/1000);m.A=r5.ri(2,10)*100;
+ m.USb=Math.round(m.BI*.21);m.lim5=Math.round((m.BI-m.A)*.21);m.allow=Math.min(m.Fb,m.lim5);m.netUSb=m.USb-m.allow;m.Ex=m.Fb-m.allow;
+ m.va=hard&&m.Ex>0?r5.ri(0,1)===1:false;m.bDef=m.Ex>0&&!m.va?m.Ex:0;m.brTot=m.Fb+m.netUSb-m.bDef;
+ m.TIc=m.LTI-m.Cf;m.hte=m.rf>=200;
+ if(m.hte){m.gu=0;m.base=0;m.ded=0;m.pre=0;m.fcr=0;m.ftc=0;m.Un=0}
+ else{m.gu=m.Cf;m.base=m.TIc+m.gu;m.ded=Math.round(.4*m.base);m.pre=Math.round((m.base-m.ded)*.21);m.fcr=Math.round(.9*m.Cf);m.ftc=Math.min(m.fcr,m.pre);m.Un=m.pre-m.ftc}
+ // part 6 and 7
+ m.PTI=c.B+m.BI+m.Gp;m.curTot=m.Cur+m.Fb+m.netUSb+m.Cf+m.Un;m.defTot=m.PD+m.Df-m.bDef;m.TE=m.curTot+m.defTot;
+ m.permItems=c.items.filter(i=>i.cls==="P"&&i.adj!==0).map(i=>({lab:i.lab,adj:i.adj,e:Math.round(.21*i.adj)}));
+ m.rr={stat:Math.round(.21*m.PTI),state:Math.round(.79*m.s/100*(c.B+m.P)),perm:m.permItems.reduce((a,x)=>a+x.e,0),rate:m.rc,cred:-m.C,frate:Math.round((m.rf/1000-.21)*m.Gp),
+  fnd:Math.round(m.rf/1000*m.Nperm),fpa:-Math.round(m.rf/1000*m.padj),bft:m.Fb,bftc:-m.allow,bdta:-m.Ex,bva:m.va?m.Ex:0,ncti:m.Un};
+ m.rrSum=Object.values(m.rr).reduce((a,b)=>a+b,0);m.other=m.TE-m.rrSum;
+ m.PB=(r6.ri(0,1)?-1:1)*r6.ri(2,9)*100;m.paid=m.Pf+m.Ps+m.Fb+m.Cf;m.PBe=m.PB+m.curTot-m.paid;
+ m.F0=-r6.ri(5,30)*100;m.dt0=m.netBeg+m.F0;m.dt1=m.dt0-m.defTot;
+ if(c.scope==="dom"){m.dom=true;m.PTI=c.B;m.curTot=m.Cur;m.defTot=m.PD;m.TE=m.Cur+m.PD;
+  m.rr={stat:Math.round(.21*m.PTI),state:m.rr.state,perm:m.rr.perm,rate:m.rr.rate,cred:m.rr.cred};
+  m.rrSum=Object.values(m.rr).reduce((a,b)=>a+b,0);m.other=m.TE-m.rrSum;
+  m.paid=m.Pf+m.Ps;m.PBe=m.PB+m.curTot-m.paid;m.F0=0;m.dt0=m.netBeg;m.dt1=m.dt0-m.defTot;m.bDef=0;m.Ex=0;m.va=false}
+ m.etr=Math.round(m.TE/m.PTI*1000)/10;
+ return m;
+}
+
+/* ---------- Step parts ---------- */
+const g=v=>v<0?"−"+n(v):n(v);
+const sg=v=>v<0?" − "+n(v):" + "+n(v);
+const sumA=a=>a.map(n).join(" + ");
+function stp(lb,t,ans,ae,wr,why){
+ const seen=new Set([ans]),o=[{v:ans,why:"",e:ae}],num=typeof ans==="number",u=num?Math.max(10,rd(Math.abs(ans)*.1,10)):0;
+ const fill=num?[[ans+u,"Recompute the arithmetic.",g(ans)+sg(u)],[ans-u,"Recompute the arithmetic.",g(ans)+sg(-u)],[ans+2*u,"Recompute the arithmetic.",g(ans)+sg(2*u)]]:[];
+ for(const[v,w,e]of[...wr,...fill]){if(o.length>=4)break;if(!seen.has(v)){seen.add(v);o.push({v,why:w,e})}}
+ return{lab:lb,t,ans,why,f:num?fmt:(v=>v),o:shuffle(o),txt:!num,calc:o.some(x=>x.e)};
+}
+function ch2(m,c){
+ const easy=c.diff==="easy",hard=c.diff==="hard";
+ const L=k=>m.nol.find(l=>l.k===k),l1=L("pre382"),l2=L("pre"),l3=L("post");
+ const gv=[["Taxable income before state tax and NOL",d(m.TI0)],["Blended state rate, before federal benefit",m.s+"%"],["Federal rate","21%"]];
+ if(l1)gv.push(["Pre-2018 NOL"+(l2?", pre-change":""),d(l1.b)],["§382 annual limitation on that NOL",d(m.A382)]);
+ if(l2)gv.push(["Pre-2018 NOL, post-change",d(l2.b)]);
+ gv.push(["Post-2017 NOL",d(l3.b)]);
+ if(m.C)gv.push(["Research credit generated",d(m.C)]);
+ gv.push(["Federal estimated payments",d(m.Pf)],["State estimated payments",d(m.Ps)]);
+ const st=[];
+ st.push(stp("State income tax",`State taxable income starts from the same ${d(m.TI0)}, and the blended state rate is ${m.s}%. What is the state income tax?`,m.S,`${n(m.TI0)} × ${m.s}%`,[[Math.round(m.TI0*.79*m.s/100),"That's net of the federal benefit. The state tax itself is calculated gross. The federal deduction comes next.",`${n(m.TI0)} × ${m.s}% × (1 − 21%)`],[Math.round(c.B*m.s/100),"State tax is computed on taxable income, not book income.",`${n(c.B)} × ${m.s}%`],[Math.round(m.TI1*m.s/100),"The base is the income before the state tax deduction, not after it.",`${n(m.TI1)} × ${m.s}%`]],`${d(m.TI0)} × ${m.s}% = ${d(m.S)}.`));
+ st.push(stp("Federal taxable income before NOL","State income taxes are deductible for federal purposes. What is federal taxable income before the NOL deduction?",m.TI1,`${n(m.TI0)} − ${n(m.S)}`,[[m.TI0,"State income taxes are deductible federally, so subtract them.",`${n(m.TI0)} − 0`],[m.TI0+m.S,"Wrong direction. A deduction lowers taxable income.",`${n(m.TI0)} + ${n(m.S)}`],[m.TI0-Math.round(m.S*.79),"The deduction is the full state tax. The 21% federal benefit is the result of the deduction, not part of it.",`${n(m.TI0)} − ${n(m.S)} × (1 − 21%)`]],`${d(m.TI0)} − ${d(m.S)} = ${d(m.TI1)}.`));
+ if(easy){
+  st.push(stp("NOL deduction",`The company has a post-2017 NOL carryforward of ${d(l3.b)}. The deduction is limited to 80% of taxable income before the NOL. How much NOL can it use this year?`,l3.u,`lesser of ${n(l3.b)} and ${n(m.TI1)} × 80%`,[[Math.min(l3.b,m.TI1),"Post-2017 NOLs can offset only 80% of taxable income, not 100%.",`lesser of ${n(l3.b)} and ${n(m.TI1)} × 100%`],[l3.b,"That's the full balance. The 80% limit applies.",`${n(l3.b)} × 100%`],[Math.round(m.TI0*.8),"The limit is measured after the state tax deduction, on taxable income before the NOL.",`${n(m.TI0)} × 80%`],[m.lim,"You can't use more than the carryforward balance.",`${n(m.TI1)} × 80%`]],`The lesser of the ${d(l3.b)} balance and 80% × ${d(m.TI1)} = ${d(m.lim)}: ${d(l3.u)}.`));
+ }else{
+  st.push(stp("Pre-2018 NOL deduction"+(l2?", pre-change":""),`The company has a pre-2018 NOL carryforward of ${d(l1.b)}${l2?" that arose before an ownership change":""}. Pre-2018 NOLs offset up to 100% of taxable income, but a prior ownership change limits this NOL to ${d(m.A382)} a year under §382. How much can it use this year?`,l1.u,`lesser of ${n(l1.b)}, ${n(m.A382)} and ${n(m.TI1)}`,[[Math.min(l1.b,m.TI1),"That ignores the §382 annual limitation on this NOL.",`lesser of ${n(l1.b)} and ${n(m.TI1)}`],[Math.min(l1.b,m.A382,Math.round(m.TI1*.8)),"The 80% limit applies only to post-2017 NOLs. Pre-2018 NOLs offset 100% of taxable income.",`lesser of ${n(l1.b)}, ${n(m.A382)} and ${n(m.TI1)} × 80%`],[m.A382,"That's the annual limit. You can't use more than the NOL balance.",`${n(m.A382)} × 100%`]],`The lesser of the ${d(l1.b)} balance, the ${d(m.A382)} §382 limit and ${d(m.TI1)} of taxable income: ${d(l1.u)}.`));
+  if(l2)st.push(stp("Pre-2018 NOL deduction, post-change",`The company also has a ${d(l2.b)} pre-2018 NOL that arose after the ownership change, so §382 doesn't limit it. It's deducted after the older pre-change NOL, in the order the losses arose. How much can it use this year?`,l2.u,`lesser of ${n(l2.b)} and ${n(m.TI1)} − ${n(l1.u)}`,[[Math.min(l2.b,m.TI1),"The pre-change NOL used above already reduced taxable income.",`lesser of ${n(l2.b)} and ${n(m.TI1)}`],[Math.min(l2.b,m.A382),"The §382 limit applies only to the pre-change NOL, not to losses arising after the ownership change.",`lesser of ${n(l2.b)} and ${n(m.A382)}`],[Math.min(l2.b,Math.round((m.TI1-l1.u)*.8)),"The 80% limit applies only to post-2017 NOLs.",`lesser of ${n(l2.b)} and (${n(m.TI1)} − ${n(l1.u)}) × 80%`]],`The lesser of the ${d(l2.b)} balance and the ${d(m.TI1-l1.u)} of taxable income left: ${d(l2.u)}.`));
+  st.push(stp("Taxable income after pre-2018 NOLs",`The post-2017 NOL limit is measured after the pre-2018 NOL deduction. What is taxable income after the pre-2018 NOL${l2?"s":""}?`,m.TIpre,`${n(m.TI1)} − ${n(m.preUsed)}`,[[m.TI1,"The 80% limit for post-2017 NOLs is measured after pre-2018 NOLs are deducted.",`${n(m.TI1)} − 0`],[m.TI1-(l1.b+(l2?l2.b:0)),"Only the amounts actually used are deducted, not the full balances.",`${n(m.TI1)} − ${n(l1.b+(l2?l2.b:0))}`],[m.TI1+m.preUsed,"Wrong direction. A deduction lowers taxable income.",`${n(m.TI1)} + ${n(m.preUsed)}`]],`${d(m.TI1)} − ${d(m.preUsed)} = ${d(m.TIpre)}.`));
+  st.push(stp("Post-2017 NOL deduction",`The company has a post-2017 NOL carryforward of ${d(l3.b)}, limited to 80% of taxable income after the pre-2018 NOL deduction. How much can it use this year?`,l3.u,`lesser of ${n(l3.b)} and ${n(m.TIpre)} × 80%`,[[Math.min(l3.b,Math.round(m.TI1*.8)),"The 80% is measured after the pre-2018 NOL deduction, not before it.",`lesser of ${n(l3.b)} and ${n(m.TI1)} × 80%`],[Math.min(l3.b,m.TIpre),"Post-2017 NOLs can offset only 80% of taxable income, not 100%.",`lesser of ${n(l3.b)} and ${n(m.TIpre)} × 100%`],[l3.b,"That's the full balance. The 80% limit applies.",`${n(l3.b)} × 100%`],[m.lim,"You can't use more than the carryforward balance.",`${n(m.TIpre)} × 80%`]],`The lesser of the ${d(l3.b)} balance and 80% × ${d(m.TIpre)} = ${d(m.lim)}: ${d(l3.u)}.`));
+  st.push(stp("Total NOL deduction","What is the total NOL deduction for the year?",m.Nused,m.nol.map(l=>n(l.u)).join(" + "),[[m.preUsed,"Add the post-2017 NOL too.",`${n(m.preUsed)} + 0`],[l3.u,"Add the pre-2018 NOL deduction too.",`0 + ${n(l3.u)}`],[m.N,"That's the total balance. Only the usable amounts are deducted.",m.nol.map(l=>n(l.b)).join(" + ")]],`${m.nol.map(l=>d(l.u)).join(" + ")} = ${d(m.Nused)}.`));
+  st.push(stp("Taxable income after NOL","What is federal taxable income after the NOL deduction?",m.TI2,`${n(m.TI1)} − ${n(m.Nused)}`,[[m.TI1-m.N,"Only the usable NOL is deducted, not the full balance.",`${n(m.TI1)} − ${n(m.N)}`],[m.TI1,"The NOL deduction reduces taxable income.",`${n(m.TI1)} − 0`],[m.TI1+m.Nused,"Wrong direction. A deduction lowers taxable income.",`${n(m.TI1)} + ${n(m.Nused)}`]],`${d(m.TI1)} − ${d(m.Nused)} = ${d(m.TI2)}.`));
+ }
+ st.push(stp("Federal tax before credits",(easy?"Using taxable income after the NOL, what":"What")+" is federal income tax at 21%?",m.FTpre,`${n(m.TI2)} × 21%`,[[Math.round(m.TI1*.21),"That's before the NOL deduction.",`${n(m.TI1)} × 21%`],[Math.round(m.TI0*.21),"That skips the state deduction and the NOL.",`${n(m.TI0)} × 21%`],[Math.round(m.TI2*(.21+m.s/100)),"State tax is already deducted. Don't add the state rate to the federal rate.",`${n(m.TI2)} × (21% + ${m.s}%)`]],`${d(m.TI2)} × 21% = ${d(m.FTpre)}.`));
+ if(m.C)st.push(stp("Federal tax after credits",`The company generated research credits of ${d(m.C)}. What is federal income tax after the credit?`,m.FT,`${n(m.FTpre)} − ${n(m.C)}`,[[m.FTpre,"A credit reduces the tax.",`${n(m.FTpre)} − 0`],[m.FTpre-Math.round(m.C*.21),"A credit reduces tax dollar for dollar. It isn't a deduction.",`${n(m.FTpre)} − ${n(m.C)} × 21%`],[m.FTpre+m.C,"Wrong direction. A credit lowers the tax.",`${n(m.FTpre)} + ${n(m.C)}`]],`${d(m.FTpre)} − ${d(m.C)} = ${d(m.FT)}.`));
+ st.push(stp("Current income tax expense","What is total current income tax expense, federal plus state?",m.Cur,`${n(m.FT)} + ${n(m.S)}`,[[m.FT,"State income tax is current income tax expense too.",`${n(m.FT)} + 0`],[m.FT+Math.round(m.S*.79),"The federal computation already deducted the state tax. Add the full state tax, not a net amount.",`${n(m.FT)} + ${n(m.S)} × (1 − 21%)`],[m.FTpre+m.S,"That's before the credit.",`${n(m.FTpre)} + ${n(m.S)}`]],`${d(m.FT)} federal + ${d(m.S)} state = ${d(m.Cur)}.`));
+ if(hard)st.push(stp("Total estimated payments",`Federal estimated payments were ${d(m.Pf)} and state estimated payments were ${d(m.Ps)}. What were total payments?`,m.pay,`${n(m.Pf)} + ${n(m.Ps)}`,[[m.Pf,"State payments count too.",`${n(m.Pf)} + 0`],[m.Cur,"That's the expense, not the payments.",`${n(m.Cur)} + 0`],[m.Pf-m.Ps,"Add the payments. Don't net them.",`${n(m.Pf)} − ${n(m.Ps)}`]],`${d(m.Pf)} + ${d(m.Ps)} = ${d(m.pay)}.`));
+ st.push(stp("Current taxes payable (receivable)",(hard?"":`Federal estimated payments were ${d(m.Pf)} and state estimated payments were ${d(m.Ps)}. `)+"What is current income taxes payable (receivable) for the year?",m.payable,`${n(m.Cur)} − ${n(m.pay)}`,[[m.Cur,"Payments reduce what's owed.",`${n(m.Cur)} − 0`],[m.Cur+m.pay,"Wrong direction. Payments reduce the payable.",`${n(m.Cur)} + ${n(m.pay)}`],[m.FT-m.Pf,"That's federal only. State tax is payable too.",`${n(m.FT)} − ${n(m.Pf)}`]],`${d(m.Cur)} − ${d(m.pay)} = ${fmt(m.payable)}${m.payable<0?", a receivable":""}.`));
+ if(hard)st.push(stp("NOL and total expense",`The NOL deduction reduced current tax expense by ${d(Math.round(m.Nused*.21))}. What is the effect on total income tax expense?`,"No change: deferred expense rises as the NOL deferred tax asset is used",null,[["It falls by the same amount, because current tax is lower","The NOL deferred tax asset was recorded when the loss arose. Using it reverses that asset as deferred expense, which offsets the current benefit."],["It rises, because current tax falls","Current tax falling doesn't raise the total. The offsetting deferred expense simply replaces it."],["No change: the benefit is recorded in equity","Using an NOL is an income tax item. It runs through income tax expense, with the current benefit and deferred expense offsetting."]],"The current benefit and the deferred expense offset. You'll see the deferred side in Worksheet 3."));
+ return{title:"Worksheet 2: Current tax",intro:"Take the taxable income from Worksheet 1 to current tax payable. Each choice shows its arithmetic, so you only need to decide which calculation is right. Round every result to the nearest $1 thousand. The next step appears when you get the current one right."+(easy?"":" NOLs are deducted in vintage order: pre-2018 losses first, at 100% of taxable income, then post-2017 losses at 80% of what's left."),giv:gv,steps:st,
+  carry:[["Current income tax expense",d(m.Cur)],["Federal, after credits",d(m.FT)],["State",d(m.S)],["NOL used",d(m.Nused)],["Current taxes payable (receivable)",fmt(m.payable)]],next:"Worksheet 3, deferred taxes",nextT:"The temporary differences from Worksheet 1 and the NOL you just used roll into deferred taxes, which gives deferred expense."};
+}
+function ch3(m,c){
+ const gv=[...m.cum.map(x=>[x.lab+", beginning",fmt(x.beg)]),["NOL carryforward, beginning",d(m.N)],["Federal rate","21%"],...(m.rc?[["Blended state rate, beginning of year, before federal benefit",m.s0+"%"],["Blended state rate enacted this year, before federal benefit",m.s+"%"]]:[["Blended state rate, before federal benefit",m.s+"%"]]),["Net DTA/(DTL), beginning",fmt(m.netBeg)]];
+ const st=m.cum.map(x=>stp(x.lab+", ending",`${x.lab}: the cumulative ${x.beg>=0?"deductible":"taxable"} temporary difference at the beginning of the year was ${d(x.beg)} (positive = deductible, negative = taxable). This year's book-to-tax adjustment from Worksheet 1 was ${fmtS(x.adj)}. What is the ending cumulative difference?`,x.end,`${g(x.beg)}${sg(x.adj)}`,[[x.beg,"That's the beginning balance. Add this year's change.",`${g(x.beg)} + 0`],[x.beg-x.adj,"Wrong direction. An add-back increases the deductible difference, and a deduction increases the taxable one.",`${g(x.beg)}${sg(-x.adj)}`],[x.adj,"That's only this year's change. Add it to the beginning balance.",`0${sg(x.adj)}`]],`${fmt(x.beg)} ${x.adj>=0?"+":"−"} ${n(x.adj)} = ${fmt(x.end)}.`));
+ const ends=m.cum.map(x=>x.end),begs=m.cum.map(x=>x.beg);
+ const sx=a=>a.map((v,i)=>i?sg(v):g(v)).join("");
+ st.push(stp("Net temporary difference","What is the net cumulative temporary difference at year end?",m.D1,sx(ends),[[m.D0,"That's the beginning balance.",sx(begs)],[ends.reduce((s,v)=>s+Math.abs(v),0),"Deductible and taxable differences offset each other. Keep the signs.",ends.map(v=>n(v)).join(" + ")],[m.D0-m.T,"Wrong direction on this year's change.",`${sx(begs)}${sg(-m.T)}`]],`The ending differences add to ${fmt(m.D1)}.`));
+ st.push(stp("Applicable tax rate",m.rc?`The blended state rate was ${m.s0}% at the start of the year, and a change to ${m.s}%, effective for this year, was enacted during the year. Both are before the federal benefit. The federal rate is 21%. Deferred taxes are measured at the enacted rate expected to apply when the differences reverse, the applicable tax rate. What is the applicable tax rate at year end?`:`Deferred taxes are measured at the enacted rate expected to apply when the differences reverse, the applicable tax rate. The federal rate is 21% and the blended state rate is ${m.s}%, before the federal benefit. What is the applicable tax rate?`,pc(m.rate),`21% + ${m.s}% × (1 − 21%)`,[...(m.rc?[[pc(m.rate0),"That's the rate at the start of the year. Year-end balances use the rate enacted by year end.",`21% + ${m.s0}% × (1 − 21%)`]]:[]),[pc(21+m.s),"State tax is deductible federally, so only (1 − 21%) of it is incremental.",`21% + ${m.s}%`],[pc(21+m.s*.21),"The federal benefit reduces the state rate by 21%, so multiply by 79%, not 21%.",`21% + ${m.s}% × 21%`],[pc(21),"State tax applies to the temporary differences too.",`21% + 0%`]],`21% + ${m.s}% × (1 − 21%) = ${pc(m.rate)}.`));
+ st.push(stp("Net DTA/(DTL), temporary differences","What is the ending net deferred tax asset/(liability) on the temporary differences?",m.nd1,`${g(m.D1)} × ${pc(m.rate)}`,[[Math.round(m.D1*.21),"That's federal only. Include the state effect at the applicable tax rate.",`${g(m.D1)} × 21%`],[-m.nd1,"Wrong sign. A net deductible difference is an asset, and a net taxable one is a liability.",`${g(-m.D1)} × ${pc(m.rate)}`],[m.nd0,"That's the beginning balance.",`${g(m.D0)} × ${pc(m.rate0)}`]],`${fmt(m.D1)} × ${pc(m.rate)} = ${fmt(m.nd1)}.`));
+ st.push(stp("NOL deferred tax asset, ending",`The NOL carryforward fell from ${d(m.N)} to ${d(m.N-m.Nused)} after using ${d(m.Nused)} in Worksheet 2. The NOL is federal, and there's no valuation allowance and no expiry in this case. What is the ending NOL deferred tax asset?`,m.ne,`(${n(m.N)} − ${n(m.Nused)}) × 21%`,[[m.nb,"That's the beginning asset, before the NOL was used.",`${n(m.N)} × 21%`],[Math.round((m.N-m.Nused)*m.rate/100),"This NOL is federal, so use 21%, not the applicable rate that includes state tax.",`(${n(m.N)} − ${n(m.Nused)}) × ${pc(m.rate)}`],[Math.round(m.Nused*.21),"That's the asset used this year, not what remains.",`${n(m.Nused)} × 21%`]],`(${d(m.N)} − ${d(m.Nused)}) × 21% = ${d(m.ne)}.`));
+ st.push(stp("Total net DTA/(DTL), ending","What is the total ending net deferred tax asset/(liability), including the NOL?",m.netEnd,`${g(m.nd1)}${sg(m.ne)}`,[[m.nd1,"That leaves out the NOL deferred tax asset.",`${g(m.nd1)} + 0`],[m.ne,"That leaves out the temporary differences.",`0${sg(m.ne)}`],[m.nd1-m.ne,"The NOL is a deferred tax asset, so add it.",`${g(m.nd1)}${sg(-m.ne)}`]],`${fmt(m.nd1)} + ${d(m.ne)} = ${fmt(m.netEnd)}.`));
+ if(m.rc)st.push(stp("Rate change on the beginning balance",`The beginning net temporary difference of ${fmt(m.D0)} was measured at ${pc(m.rate0)}. The enacted applicable tax rate is now ${pc(m.rate)}. What is the deferred income tax expense (benefit) from remeasuring the beginning balance?`,m.rc,`${g(m.D0)} × (${pc(m.rate0)} − ${pc(m.rate)})`,[[-m.rc,(m.D0>=0?"Wrong direction. The beginning balance is a net DTA, so a lower rate shrinks it (expense) and a higher rate grows it (benefit).":"Wrong direction. The beginning balance is a net DTL, so a lower rate shrinks it (benefit) and a higher rate grows it (expense)."),`${g(m.D0)} × (${pc(m.rate)} − ${pc(m.rate0)})`],[Math.round(m.D1*(m.rate0-m.rate)/100),"Remeasure the beginning balance. The ending balance is already at the new rate.",`${g(m.D1)} × (${pc(m.rate0)} − ${pc(m.rate)})`],[Math.round(m.D0*(m.s0-m.s)/100),"That's the change in the state rate before the federal benefit. Use the change in the applicable tax rate.",`${g(m.D0)} × (${m.s0}% − ${m.s}%)`]],`${fmt(m.D0)} × (${pc(m.rate0)} − ${pc(m.rate)}) = ${fmt(m.rc)}.`));
+ st.push(stp("Deferred expense (benefit)",`The beginning net deferred tax asset/(liability) was ${fmt(m.netBeg)}. What is deferred income tax expense (benefit) for the year? A decrease in the net asset is expense.`,m.PD,`${g(m.netBeg)}${sg(-m.netEnd)}`,[[-m.PD,"Wrong direction. A lower net asset (or higher liability) is expense.",`${g(m.netEnd)}${sg(-m.netBeg)}`],[m.nd0-m.nd1,"The NOL asset used is also deferred expense. Include it.",`${g(m.nd0)}${sg(-m.nd1)}`],[m.nb-m.ne,"The temporary differences change deferred tax too.",`${g(m.nb)}${sg(-m.ne)}`]],`${fmt(m.netBeg)} − ${fmt(m.netEnd)} = ${fmt(m.PD)}. The NOL used is deferred expense, which offsets the current benefit from Worksheet 2.${m.rc?" It includes the rate change.":""}`));
+ return{title:"Worksheet 3: Deferred taxes",intro:"Roll the temporary differences from Worksheet 1 into deferred taxes at the applicable tax rate, add the NOL asset, and find deferred expense. Each choice shows its arithmetic. Round to the nearest $1 thousand.",giv:gv,steps:st,
+  carry:[["Ending net DTA/(DTL)",fmt(m.netEnd)],["On temporary differences",fmt(m.nd1)],["NOL deferred tax asset",d(m.ne)],["Deferred income tax expense (benefit)",fmt(m.PD)],["Domestic total tax expense",d(m.Cur+m.PD)]],next:"Worksheet 4, stat to GAAP",nextT:"The foreign subsidiary keeps local statutory books. Work back from U.S. GAAP income and compute the local current and deferred tax."};
+}
+function ch4(m,c){
+ const rf=m.rf/10,easy=c.diff==="easy",st=[],P=pc(rf),t=m.tadj,p=m.padj;
+ const dir=v=>v>0?"higher":"lower";
+ const gv=[["U.S. GAAP pre-tax income",d(m.Gp)],["Local statutory rate",P],[m.tnm+" (temporary)",d(Math.abs(t))],["Share-based compensation (permanent)",d(Math.abs(p))]];
+ gv.push(["Nondeductible expenses, local return",d(m.Nperm)],["Tax depreciation above statutory",d(m.X)]);
+ const sumAdj=t+p,A=d(Math.abs(t)),hi=t>0;
+ const tTxt={"Revenue recognition timing":hi?`U.S. GAAP recognized ${A} of revenue this year that the local books won't recognize until next year.`:`The local books recognized ${A} of revenue this year that U.S. GAAP defers to next year.`,
+  "Lease accounting":`Lease expense is ${A} ${hi?"lower":"higher"} under U.S. GAAP than in the local books.`,
+  "Inventory costing":`Cost of sales is ${A} ${hi?"lower":"higher"} under U.S. GAAP than in the local books.`,
+  "Warranty provision timing":`The warranty provision expense is ${A} ${hi?"lower":"higher"} under U.S. GAAP than in the local books.`}[m.tnm];
+ const pTxt=`${d(Math.abs(p))} is expensed under U.S. GAAP but isn't recorded in the local books.`;
+ st.push(stp("Local statutory pre-tax income",`The subsidiary's U.S. GAAP pre-tax income is ${d(m.Gp)}. Reconcile it to local statutory pre-tax income:<br>• ${m.tnm} (temporary): ${tTxt}<br>• Share-based compensation (permanent): ${pTxt}<br>What is local statutory pre-tax income?`,m.Lstat,`${n(m.Gp)}${sg(-t)}${sg(-p)}`,[[m.Gp,"That's U.S. GAAP income. The local books differ for both items.",`${n(m.Gp)} + 0`],[m.Gp+sumAdj,"Wrong direction on both. Ask whether each item makes the local books' income higher or lower than U.S. GAAP.",`${n(m.Gp)}${sg(t)}${sg(p)}`],[m.Gp-t+p,"The share-based compensation goes the other way. It's an expense in U.S. GAAP only, so local income is higher.",`${n(m.Gp)}${sg(-t)}${sg(p)}`],[m.Gp+t-p,`The ${m.tnm.toLowerCase()} item goes the other way.`,`${n(m.Gp)}${sg(t)}${sg(-p)}`],[m.Gp-t,"That handles only the temporary item.",`${n(m.Gp)}${sg(-t)}`]],`${d(m.Gp)}${sg(-t)}${sg(-p)} = ${d(m.Lstat)}. Share-based compensation is a U.S. GAAP-only expense, so local income is ${d(Math.abs(p))} higher. ${hi?`U.S. GAAP income is ${A} higher on the ${m.tnm.toLowerCase()} item, so local income is ${A} lower.`:`U.S. GAAP income is ${A} lower on the ${m.tnm.toLowerCase()} item, so local income is ${A} higher.`}`));
+ st.push(stp("Local taxable income",`For local tax purposes, nondeductible expenses were ${d(m.Nperm)}, and tax depreciation exceeded statutory depreciation by ${d(m.X)}. What is local taxable income?`,m.LTI,`${n(m.Lstat)} + ${n(m.Nperm)} − ${n(m.X)}`,[[m.Gp+m.Nperm-m.X,"The local return follows the statutory accounts, not U.S. GAAP.",`${n(m.Gp)} + ${n(m.Nperm)} − ${n(m.X)}`],[m.Lstat-m.Nperm-m.X,"Nondeductible expenses are added back, not deducted.",`${n(m.Lstat)} − ${n(m.Nperm)} − ${n(m.X)}`],[m.Lstat+m.Nperm+m.X,"Excess tax depreciation is a deduction.",`${n(m.Lstat)} + ${n(m.Nperm)} + ${n(m.X)}`]],`${d(m.Lstat)} + ${d(m.Nperm)} − ${d(m.X)} = ${d(m.LTI)}.`));
+ st.push(stp("Current local tax",`The local statutory rate is ${P}. What is current local income tax?`,m.Cf,`${n(m.LTI)} × ${P}`,[[Math.round(m.Gp*m.rf/1000),"Local tax is computed on local taxable income, not U.S. GAAP income.",`${n(m.Gp)} × ${P}`],[Math.round(m.Lstat*m.rf/1000),"Start from local taxable income, after the local adjustments.",`${n(m.Lstat)} × ${P}`],[Math.round((m.LTI+m.X)*m.rf/1000),"Excess tax depreciation reduces local taxable income.",`(${n(m.LTI)} + ${n(m.X)}) × ${P}`],[Math.round(m.LTI*.21),"Use the local statutory rate, not the U.S. federal rate.",`${n(m.LTI)} × 21%`]],`${d(m.LTI)} × ${P} = ${d(m.Cf)}.`));
+ if(!easy)st.push(stp("Which items create local deferred tax",`Some of the differences between U.S. GAAP income and local taxable income reverse later, and some never do. Which ones create deferred tax?`,"The temporary GAAP adjustment and the excess tax depreciation",null,[["All four differences, including the permanent adjustment and the nondeductible expenses","Permanent differences never reverse, so they create no deferred tax. They change the ETR instead."],["Only the excess tax depreciation","The temporary GAAP adjustment also reverses, so it creates deferred tax too."],["Only the two permanent items","It's the other way around. Permanent differences create no deferred tax."]],"Temporary differences reverse and create deferred tax. Permanent ones, the permanent GAAP adjustment and the nondeductible expenses, never reverse and only move the ETR."));
+ st.push(stp("Local deferred tax expense",`Two temporary differences: the ${m.tnm.toLowerCase()} adjustment puts U.S. GAAP income ${d(Math.abs(t))} ${t>0?"above":"below"} local taxable income, and excess tax depreciation puts it ${d(m.X)} above. What is local deferred tax expense (benefit)?`,m.Df,`(${g(t)} + ${n(m.X)}) × ${P}`,[[Math.round(m.X*m.rf/1000),"The temporary GAAP adjustment is a timing difference too.",`${n(m.X)} × ${P}`],[Math.round(t*m.rf/1000),"The excess tax depreciation is also a timing difference.",`${g(t)} × ${P}`],[-m.Df,"Wrong sign. U.S. GAAP income above taxable income builds a deferred tax liability, which is expense.",`−(${g(t)} + ${n(m.X)}) × ${P}`],[Math.round((t+m.X)*.21),"Use the local statutory rate, not the U.S. federal rate.",`(${g(t)} + ${n(m.X)}) × 21%`],...([[Math.round((t+p+m.X)*m.rf/1000),"The permanent adjustment never reverses, so it creates no deferred tax.",`(${g(t)}${sg(p)} + ${n(m.X)}) × ${P}`]])],`(${fmtS(t)} + ${d(m.X)}) × ${P} = ${fmt(m.Df)}. Book income above taxable income is a taxable temporary difference: it builds a deferred tax liability, which is expense. Book income below taxable income works the other way.`));
+ st.push(stp("Total local tax expense","What is total local income tax expense?",m.Tloc,`${g(m.Cf)}${sg(m.Df)}`,[[m.Cf,"Add the deferred tax.",`${g(m.Cf)} + 0`],[m.Df,"Add the current tax.",`0${sg(m.Df)}`],[m.Cf-m.Df,"Both are expense. Add them.",`${g(m.Cf)}${sg(-m.Df)}`]],`${fmt(m.Cf)} + ${fmt(m.Df)} = ${fmt(m.Tloc)}.`));
+ if(!easy&&m.rf>0)st.push(stp("Why the ETR differs",`Total local tax is ${d(m.Tloc)} on U.S. GAAP pre-tax income of ${d(m.Gp)}, an ETR of ${pc(m.Tloc/m.Gp*100)} against the ${P} local statutory rate. What explains the gap?`,"Permanent differences: the nondeductible expenses and the permanent GAAP adjustment",null,[["Deferred tax on the temporary GAAP adjustment","Temporary differences move tax between current and deferred. They don't change the total rate."],["Excess tax depreciation","That's a temporary difference, so it doesn't change the ETR."],["Rounding","Rounding is a dollar or two. This gap is larger."]],`Permanent items change the ETR: total local tax is ${P} × (${d(m.Gp)} ${p>0?"−":"+"} ${n(p)} + ${d(m.Nperm)}) = ${d(m.Tloc)}. Temporary differences only move tax between current and deferred.`));
+ return{title:"Worksheet 4: Stat to GAAP",intro:"The Country X subsidiary keeps local statutory books and files its local return from them. You're given its U.S. GAAP income, as in the reporting package, and the adjustments between local GAAP and U.S. GAAP. Work back to the statutory books, then compute local current and deferred tax. Each choice shows its arithmetic. Round to the nearest $1 thousand.",giv:gv,steps:st,
+  carry:[["Local statutory pre-tax income",d(m.Lstat)],["Local taxable income",d(m.LTI)],["Current local tax",fmt(m.Cf)],["Local deferred tax expense",fmt(m.Df)],["Total local tax",fmt(m.Tloc)]],next:"Worksheet 5, foreign operations",nextT:"Now the U.S. side of the foreign operations: a branch taxed currently with a credit, and the CFC, taxed through NCTI."};
+}
+function ch5(m,c){
+ const easy=c.diff==="easy",hard=c.diff==="hard",rf=m.rf/10,rb=m.rb/10,st=[],PB=pc(rb);
+ const gv=[["Branch income, U.S. tax basis",d(m.BI)],["Branch foreign tax paid ("+PB+")",d(m.Fb)],["Expenses allocated to the branch basket",d(m.A)],["CFC local taxable income",d(m.LTI)],["CFC current local tax ("+pc(rf)+")",fmt(m.Cf)]];
+ st.push(stp("How the branch is taxed","How is the Country E branch's income taxed in the U.S.?","Currently, as part of U.S. taxable income, with a credit for the local tax",null,[["Only when the branch sends cash home","A branch isn't a separate corporation for U.S. purposes. Its income is U.S. taxable income when earned."],["Through net CFC tested income (NCTI)","NCTI applies to controlled foreign corporations. A branch is part of the U.S. taxpayer."],["It is exempt, like a dividend from a foreign subsidiary","The participation exemption applies to dividends from corporations, not to branch income."]],"A branch's income is included in U.S. taxable income currently, with a foreign tax credit (foreign branch basket) for local tax."));
+ st.push(stp("U.S. tax on branch income",`The branch earned ${d(m.BI)} on a U.S. tax basis. What is U.S. tax before credits at 21%?`,m.USb,`${n(m.BI)} × 21%`,[[m.Fb,"That's the local statutory rate. The U.S. federal rate is 21%.",`${n(m.BI)} × ${PB}`],[m.lim5,"The allocated expenses limit the credit. It doesn't reduce the income that's taxed.",`(${n(m.BI)} − ${n(m.A)}) × 21%`],[Math.round(m.BI*.126),"That's the NCTI rate. The branch is taxed at the regular 21% rate.",`${n(m.BI)} × 12.6%`]],`${d(m.BI)} × 21% = ${d(m.USb)}.`));
+ st.push(stp("Credit limitation",`The credit can't exceed the U.S. tax on foreign-source income in the branch basket. ${d(m.A)} of expenses is allocated to that basket, which reduces its income. What is the limitation at 21%?`,m.lim5,`(${n(m.BI)} − ${n(m.A)}) × 21%`,[[m.USb,"Allocated expenses reduce foreign-source income, which lowers the limitation.",`${n(m.BI)} × 21%`],[m.Fb,"That's the tax paid, not the limitation.",`${n(m.BI)} × ${PB}`],[Math.round((m.BI+m.A)*.21),"Allocated expenses reduce foreign-source income. They don't add to it.",`(${n(m.BI)} + ${n(m.A)}) × 21%`]],`(${d(m.BI)} − ${d(m.A)}) × 21% = ${d(m.lim5)}.`));
+ st.push(stp("Credit allowed",`Foreign tax paid on the branch was ${d(m.Fb)}. What credit is allowed this year?`,m.allow,`lesser of ${n(m.Fb)} and ${n(m.lim5)}`,[[m.Fb===m.allow?m.lim5:m.Fb,m.Fb>m.lim5?"The credit is capped at the limitation.":"The credit can't exceed the tax actually paid.",`${n(m.Fb===m.allow?m.lim5:m.Fb)} + 0`],[m.USb,"That's the U.S. tax before credits.",`${n(m.BI)} × 21%`],[m.Fb+m.lim5,"Take the lesser of the two, don't add them.",`${n(m.Fb)} + ${n(m.lim5)}`]],`The lesser of ${d(m.Fb)} paid and the ${d(m.lim5)} limitation = ${d(m.allow)}.`));
+ st.push(stp("Net U.S. tax on the branch","What is the net U.S. tax on the branch income after the credit?",m.netUSb,`${n(m.USb)} − ${n(m.allow)}`,[[m.USb,"That leaves out the credit.",`${n(m.USb)} − 0`],[m.USb-m.Fb,"The credit is limited, so it can't be the full foreign tax.",`${n(m.USb)} − ${n(m.Fb)}`],[m.Fb-m.allow,"That's the excess credit, not the net tax.",`${n(m.Fb)} − ${n(m.allow)}`]],`${d(m.USb)} − ${d(m.allow)} = ${d(m.netUSb)}.`));
+ if(m.Ex>0){
+  st.push(stp("Excess credit carryforward",`The branch paid ${d(m.Fb)} of foreign tax and ${d(m.allow)} is allowed as a credit this year. What is the excess credit carryforward?`,m.Ex,`${n(m.Fb)} − ${n(m.allow)}`,[[m.Fb,"Only the amount above the limitation carries forward.",`${n(m.Fb)} − 0`],[m.allow,"That's the credit used this year.",`${n(m.allow)} − 0`],[m.Fb+m.allow,"Subtract the credit allowed from the tax paid.",`${n(m.Fb)} + ${n(m.allow)}`],[Math.round(m.Ex*.21),"That's a tax-effected amount. The carryforward is the credit itself.",`${n(m.Ex)} × 21%`]],`${d(m.Fb)} − ${d(m.allow)} = ${d(m.Ex)} carries forward.`));
+  if(!easy){
+   const A1="Recognize a deferred tax asset for the credit with no valuation allowance",A2="Recognize the deferred tax asset and record a full valuation allowance";
+   st.push(stp("Valuation allowance on the credit",m.va?`Management concludes it is more likely than not that the branch basket won't be able to use the ${d(m.Ex)} credit before it expires. How is it recorded?`:`Management expects to use the ${d(m.Ex)} credit before it expires. How is it recorded?`,m.va?A2:A1,null,[[m.va?A1:A2,m.va?"The evidence says the credit won't be used, so a full allowance is needed (ASC 740-10-30-5(e)).":"Positive evidence supports realization, so no allowance is needed."],["Record nothing until the credit is used","ASC 740 recognizes a deferred tax asset for carryforwards, subject to a valuation allowance."],["Record a partial valuation allowance","A partial allowance fits when only part of the credit is expected to be used. Here the evidence points to all or none."]],m.va?"A full allowance leaves no net benefit, so the credit adds to total tax expense.":"Recording the deferred tax asset gives a deferred income tax benefit that offsets the foreign tax in the current provision."));
+  }
+ }
+ st.push(stp("How the CFC is taxed","The Country X subsidiary is a controlled foreign corporation (CFC). How is its income taxed in the U.S. currently?","Only through inclusions such as NCTI and subpart F",null,[["As part of regular U.S. taxable income, like the branch","A CFC is a separate corporation. Its earnings aren't U.S. taxable income unless included under a regime like NCTI or subpart F."],["Not at all, because it's a foreign company","Current inclusions such as NCTI and subpart F tax part of its income."],["Only when the shares are sold","Inclusions such as NCTI can tax its income currently."]],"A CFC's income is included currently only through regimes like NCTI and subpart F."));
+ const e=pc(rf);
+ st.push(stp("High-tax exclusion",`Local tax of ${fmt(m.Cf)} on local taxable income of ${d(m.LTI)} is an effective tax rate of ${e}. Can the income be excluded from NCTI?`,m.hte?`Yes. ${e} exceeds 18.9% (90% of 21%), so the company can elect to exclude it`:`No. ${e} is below 18.9% (90% of 21%), so the income stays in NCTI`,null,m.hte?[["No. High-tax relief isn't available for NCTI","An election can exclude income taxed at more than 90% of the U.S. rate."],["Yes, but only below 18.9%","It's reversed: the exclusion needs a rate above 18.9%."],["No. Only subpart F income qualifies","The high-tax election applies to tested income as well."]]:[["Yes. Any foreign tax qualifies the income","The effective tax rate must exceed 18.9%, which is 90% of 21%."],["Yes, because the CFC pays some local tax","The rate must exceed the threshold, not just be above zero."],["Yes, but only for the subpart F portion","The election here concerns tested income, and the rate is below the threshold."]],m.hte?"The effective tax rate is above the threshold, so the company elects to exclude the income. There's no NCTI inclusion and no credit.":"The effective tax rate is below the threshold, so the income is included in NCTI."));
+ if(m.hte){
+  st.push(stp("U.S. tax on NCTI with the election","With the election in place, what is the U.S. tax on the CFC's income under NCTI?",0,`${n(m.TIc)} × 0%`,[[Math.round(m.TIc*.126),"That would be the NCTI rate on the income. The election excludes it.",`${n(m.TIc)} × 12.6%`],[Math.round(m.TIc*.21),"That's the full U.S. rate. The excluded income isn't taxed under NCTI.",`${n(m.TIc)} × 21%`],[Math.round(m.TIc*.4),"That's the §250 deduction, not a tax. The excluded income isn't in NCTI at all.",`${n(m.TIc)} × 40%`]],"Excluded income isn't in NCTI, so there is no U.S. tax and no credit."));
+ }else{
+  st.push(stp("Tested income",`Tested income is the CFC's income under U.S. tax rules less its foreign income taxes. Use local taxable income of ${d(m.LTI)} as the U.S. tax income and subtract local current tax of ${fmt(m.Cf)}. What is tested income?`,m.TIc,`${n(m.LTI)} − ${n(m.Cf)}`,[[m.LTI,"Tested income is after foreign income taxes.",`${n(m.LTI)} − 0`],[m.LTI+m.Cf,"Wrong direction. Foreign income taxes reduce tested income.",`${n(m.LTI)} + ${n(m.Cf)}`],[m.Gp,"U.S. GAAP income isn't the base. Tax rules apply.",`${n(m.Gp)} − 0`]],`${d(m.LTI)} − ${fmt(m.Cf)} = ${d(m.TIc)}.`));
+  if(!easy)st.push(stp("Section 78 gross-up",`Only 90% of the ${fmt(m.Cf)} of local tax is creditable, but what is the §78 gross-up?`,m.gu,`100% × ${n(m.Cf)}`,[[Math.round(m.Cf*.9),"The 90% limit applies to the credit, not the gross-up. The full tax is grossed up.",`90% × ${n(m.Cf)}`],[Math.round(m.Cf*.8),"The full tax is grossed up.",`80% × ${n(m.Cf)}`],[Math.round(m.Cf*.1),"That's the 10% of tax that isn't creditable, not the gross-up.",`10% × ${n(m.Cf)}`]],`100% × ${fmt(m.Cf)} = ${fmt(m.gu)}. The full tax is grossed up, but only 90% is creditable.`));
+  st.push(stp("Inclusion plus gross-up",easy?`What is tested income plus the §78 gross-up (100% of the foreign tax, even though only 90% is creditable)?`:"What is the NCTI inclusion plus the §78 gross-up?",m.base,`${n(m.TIc)} + ${n(m.gu)}`,[[m.TIc,"Add the gross-up.",`${n(m.TIc)} + 0`],[m.LTI,"That's before foreign taxes and the gross-up.",`${n(m.LTI)} + 0`],[m.TIc-m.gu,"The gross-up is added, not subtracted.",`${n(m.TIc)} − ${n(m.gu)}`]],`${d(m.TIc)} + ${fmt(m.gu)} = ${d(m.base)}. There is no QBAI reduction for 2026.`));
+  if(!easy)st.push(stp("Section 250 deduction",`The §250 deduction for NCTI is 40% of the inclusion plus gross-up for 2026. What is the deduction?`,m.ded,`${n(m.base)} × 40%`,[[Math.round(m.base*.5),"The deduction is 40%, not 50%.",`${n(m.base)} × 50%`],[Math.round(m.base*.375),"The deduction is 40%.",`${n(m.base)} × 37.5%`],[Math.round(m.TIc*.4),"The deduction applies to the inclusion plus the gross-up.",`${n(m.TIc)} × 40%`]],`40% × ${d(m.base)} = ${d(m.ded)}.`));
+  st.push(stp("U.S. tax before credits",easy?`After the 40% §250 deduction, what is U.S. tax at 21% before credits?`:`What is U.S. tax at 21% on the inclusion plus gross-up, less the deduction?`,m.pre,`(${n(m.base)} − ${n(m.ded)}) × 21%`,[[Math.round(m.base*.21),"That skips the §250 deduction.",`${n(m.base)} × 21%`],[Math.round(m.base*.21*.5),"The deduction is 40%, not 50%.",`${n(m.base)} × 50% × 21%`],[Math.round(m.ded*.21),"That's tax on the deduction, not on the income after it.",`${n(m.ded)} × 21%`]],`(${d(m.base)} − ${d(m.ded)}) × 21% = ${d(m.pre)}.`));
+  if(!easy)st.push(stp("Foreign tax credit allowed",`The deemed-paid credit is 90% of the foreign tax, limited to the U.S. tax in the NCTI basket. What credit is allowed?`,m.ftc,`lesser of 90% × ${n(m.Cf)} and ${n(m.pre)}`,[[m.Cf,"Only 90% of the foreign tax is creditable.",`100% × ${n(m.Cf)}`],[m.fcr===m.ftc?m.pre:m.fcr,m.fcr>m.pre?"The credit can't exceed the U.S. tax before credits.":"The credit can't exceed the tax actually deemed paid.",`${n(m.fcr===m.ftc?m.pre:m.fcr)} + 0`],[Math.round(m.Cf*.8),"80% was the percentage before 2026.",`80% × ${n(m.Cf)}`]],`The lesser of 90% × ${fmt(m.Cf)} = ${fmt(m.fcr)} and ${d(m.pre)}${m.fcr>m.pre?". Credits above the limit in this basket can't be carried forward.":"."}`));
+  st.push(stp("Net U.S. tax on NCTI","What is the net U.S. tax on NCTI after the foreign tax credit?",m.Un,`${n(m.pre)} − ${n(m.ftc)}`,[[m.pre,"That leaves out the credit.",`${n(m.pre)} − 0`],[m.pre-m.Cf,"Only 90% of the foreign tax is creditable.",`${n(m.pre)} − ${n(m.Cf)}`],[Math.round(m.TIc*.126),"That's the rate before credits. The line is the net tax.",`${n(m.TIc)} × 12.6%`]],`${d(m.pre)} − ${fmt(m.ftc)} = ${fmt(m.Un)}.`));
+ }
+ if(hard){
+  st.push(stp("Outside basis difference","Management intends to reinvest the subsidiary's undistributed earnings indefinitely. What deferred tax is recorded on the outside basis difference (ASC 740-30)?","None, while the indefinite reinvestment assertion holds",null,[["A deferred tax liability at 21% of the undistributed earnings","With the assertion in place, the exception applies and no deferred tax liability is recognized."],["A deferred tax asset for the unremitted earnings","The exception concerns a liability on undistributed earnings. It doesn't create an asset."],["A liability for the NCTI already paid","NCTI inclusions are already taxed currently. They don't create an outside basis liability."]],"ASC 740-30 lets the company skip the deferred tax liability on undistributed foreign earnings that are indefinitely reinvested."));
+  st.push(stp("NCTI and deferred taxes","The company treats U.S. tax on NCTI as a period cost. Do the CFC's temporary differences from Worksheet 4 create U.S. deferred taxes?","No. U.S. tax on future NCTI inclusions is recognized when incurred",null,[["Yes, at 21% on the CFC's temporary differences","That is the alternative, deferred method. Under the period cost policy, no U.S. deferred tax is recorded."],["Yes, at 12.6% on the CFC's temporary differences","That is the alternative, deferred method. Under the period cost policy, no U.S. deferred tax is recorded."],["Only for the high-tax portion","The policy election applies to NCTI as a whole."]],"The period cost policy recognizes NCTI tax when it arises. It's a policy election, applied consistently."));
+ }
+ const eb=v=>v>=0?`income tax expense of ${d(v)}`:`income tax benefit of ${d(-v)}`;
+ const cp=[m.Cur,m.Fb,m.netUSb,m.Cf,m.Un],wo=i=>sumA(cp.filter((_,k)=>k!==i));
+ st.push(stp("Total current expense",`Add up current income tax expense: domestic ${fmt(m.Cur)}; branch ${d(m.Fb)} foreign plus ${d(m.netUSb)} net U.S.; CFC local ${fmt(m.Cf)}; NCTI net U.S. tax ${fmt(m.Un)}.`,m.curTot,sumA(cp),[[m.curTot-m.Un,"That leaves out the NCTI tax.",wo(4)],[m.curTot-m.netUSb,"That leaves out the net U.S. tax on the branch.",wo(2)],[m.curTot-m.Cf,"The CFC's local current tax is part of consolidated current expense.",wo(3)],[m.curTot-m.Fb,"The branch's foreign tax is current expense too.",wo(1)]],`The total of every current component is ${d(m.curTot)}.`));
+ st.push(stp("Total deferred expense",`Deferred items: domestic deferred ${eb(m.PD)}; CFC local deferred ${eb(m.Df)}; ${m.bDef?`branch excess credit, deferred income tax benefit of ${d(m.bDef)}`:"no deferred tax asset on the branch credit"}. What is total deferred income tax expense (benefit)?`,m.defTot,`${g(m.PD)}${sg(m.Df)}${m.bDef?` − ${n(m.bDef)}`:""}`,[[m.PD,"That leaves out the CFC's deferred tax.",`${g(m.PD)} + 0`],[m.PD+m.Df+m.bDef,"The branch credit is a deferred income tax benefit. Subtract it.",`${g(m.PD)}${sg(m.Df)} + ${n(m.bDef)}`],[m.Df-m.bDef,"That leaves out the domestic deferred expense.",`${g(m.Df)} − ${n(m.bDef)}`],[m.PD-m.Df,"Both are deferred expense. Add them.",`${g(m.PD)}${sg(-m.Df)}`]],`${fmt(m.PD)} + ${fmt(m.Df)}${m.bDef?` − ${d(m.bDef)}`:""} = ${fmt(m.defTot)}.`));
+ st.push(stp("Total income tax expense","What is total income tax expense, current plus deferred?",m.TE,`${n(m.curTot)}${sg(m.defTot)}`,[[m.curTot,"Add the deferred expense.",`${n(m.curTot)} + 0`],[m.curTot-m.defTot,"Deferred expense is added, not subtracted.",`${n(m.curTot)}${sg(-m.defTot)}`],[m.defTot,"Add the current expense.",`0${sg(m.defTot)}`]],`${fmt(m.curTot)} + ${fmt(m.defTot)} = ${d(m.TE)}.`));
+ const dl1=Math.round(.017*m.PTI),dl2=Math.round(.013*m.PTI),pv=x=>pc(Math.round(x/m.PTI*1000)/10);
+ st.push(stp("Effective tax rate",`Consolidated pre-tax income is ${d(m.PTI)} (domestic ${d(c.B)}, branch ${d(m.BI)}, CFC ${d(m.Gp)}). What is the effective tax rate?`,pc(m.etr),`${n(m.TE)} ÷ ${n(m.PTI)}`,[[pc(21),"That's the statutory rate, not the ETR.",`${n(Math.round(.21*m.PTI))} ÷ ${n(m.PTI)}`],[pv(m.curTot),"That's the current rate. Include deferred tax.",`${n(m.curTot)} ÷ ${n(m.PTI)}`],[pv(m.TE-m.Un),"That leaves out the NCTI tax.",`${n(m.TE-m.Un)} ÷ ${n(m.PTI)}`],[pv(m.TE+dl1),"Recompute: total expense divided by pre-tax income.",`${n(m.TE+dl1)} ÷ ${n(m.PTI)}`],[pv(m.TE-dl2),"Recompute: total expense divided by pre-tax income.",`${n(m.TE-dl2)} ÷ ${n(m.PTI)}`]],`${d(m.TE)} ÷ ${d(m.PTI)} = ${pc(m.etr)}.`));
+ return{title:"Worksheet 5: Foreign operations",intro:"The U.S. side of the foreign operations: a Country E branch, taxed currently with a credit, and the Country X CFC, taxed through NCTI. Then add up the whole provision. Each choice shows its arithmetic. Round to the nearest $1 thousand. Foreign income is layered on separately from the domestic computation.",giv:gv,steps:st,
+  carry:[["Branch: net U.S. tax",d(m.netUSb)],["CFC: net U.S. tax on NCTI",fmt(m.Un)],["Total current expense",d(m.curTot)],["Total deferred expense (benefit)",fmt(m.defTot)],["Total provision",d(m.TE)],["Effective tax rate",pc(m.etr)]],next:"Worksheet 6, rate rec",nextT:"The provision is built. Now explain the ETR in a rate reconciliation, then roll the tax accounts."};
+}
+/* ---------- Worksheets 6 and 7: worksheets in the Rate Rec Rebuild and TARF Rebuild formats ---------- */
+const CAT=["State and local income tax, net of federal effect","Foreign tax effects","Effect of changes in tax laws or rates","Effect of cross-border tax laws","Tax credits","Changes in valuation allowances","Nontaxable or nondeductible items","Changes in unrecognized tax benefits","Other adjustments"];
+const BK3=["Current provision","Deferred provision","Cash paid or refunded"];
+const AC={PC:["Current income tax expense","x"],PD:["Deferred income tax expense","x"],PAY:["Income taxes payable","l"],DTA:["Net deferred tax asset/(liability)","x"],CASH:["Cash","x"],OX:["Non-income tax expense","x"],OL:["Accrued non-income taxes","l"]};
+const eff=ent=>{const v={};for(const[dd,a,mm]of ent)v[a]=(v[a]||0)+(dd==="Dr"?1:-1)*mm*(AC[a][1]==="x"?1:-1);return v};
+const ekey=ent=>{const v=eff(ent);return Object.keys(v).filter(k=>v[k]).sort().map(k=>k+":"+v[k]).join("|")};
+const dr=(a,mm)=>["Dr",a,mm],cr=(a,mm)=>["Cr",a,mm];
+const jeHtml=ent=>ent.map(([dd,a,mm])=>`<span class="je"><b>${dd}</b>${AC[a][0]} ${n(mm)}</span>`).join("");
+// value options: correct [v,e] first, then distractors [v,e,why]; always 4 distinct values
+function RO(c,ds){const seen=new Set([c[0]]),o=[{v:c[0],e:c[1],why:""}];
+ for(const[v,e,w]of ds){if(o.length>=4)break;if(!seen.has(v)){seen.add(v);o.push({v,e,why:w})}}
+ const u=Math.max(10,rd(Math.abs(c[0])*.1,10));
+ for(const k of[1,-1,2,-2]){if(o.length>=4)break;const v=c[0]+k*u;if(!seen.has(v)){seen.add(v);o.push({v,e:`${g(c[0])}${sg(k*u)}`,why:"Recompute the arithmetic."})}}
+ return shuffle(o)}
+function EO(c,ds){const seen=new Set([ekey(c)]),o=[{ent:c,why:""}];
+ for(const[e,w]of ds){if(o.length>=4)break;const k=ekey(e);if(!seen.has(k)){seen.add(k);o.push({ent:e,why:w})}}
+ return shuffle(o)}
+function ch6(m,c){
+ const df=c.diff,easy=df==="easy",L={d:easy?1:df==="medium"?2:3,cat:!easy},rf=m.rf/10,P=pc(rf),PB=pc(m.rb/10),R=m.rr,items=[];
+ const TW="This amount is already in tax dollars. Multiplying by 21% tax-effects it twice.";
+ const PRE="That's the pre-tax amount. The rec needs its tax effect, so multiply by 21%.";
+ const add=(lab,t,e,cats,opts,why,catWhy)=>items.push({lab,t,in:true,e,c:cats,opts,why,catWhy});
+ const base=c.B+m.P;
+ add("State income tax, net of federal benefit",`The blended state rate is ${m.s}%, before the federal benefit. Domestic book income plus permanent items is ${d(base)}. What is state income tax, net of the federal benefit? Temporary differences net out between current and deferred, so leave them out.`,R.state,[0],
+  RO([R.state,`${n(base)} × ${m.s}% × (1 − 21%)`],[[m.S,`${n(m.TI0)} × ${m.s}%`,"That's the gross state tax on taxable income, including temporary differences whose current and deferred taxes offset. The rec line is net of the federal benefit."],[Math.round(m.s/100*base),`${n(base)} × ${m.s}%`,"Net of the federal benefit means multiply by 79%."],[Math.round(.79*m.s/100*m.TI0),`${n(m.TI0)} × ${m.s}% × (1 − 21%)`,"Taxable income includes temporary differences, which don't change the rate."],[-R.state,`−${n(base)} × ${m.s}% × (1 − 21%)`,"Wrong direction. State tax adds to expense."]]),
+  `${m.s}% × (1 − 21%) × ${d(base)} = ${d(R.state)}.`);
+ m.permItems.forEach(it=>{const e=it.e;
+  add(it.lab,`Permanent ${it.adj>0?"add-back":"deduction"} of ${d(Math.abs(it.adj))} from Worksheet 1 (${it.lab}).`,e,[6],
+   RO([e,`${g(it.adj)} × 21%`],[[it.adj,`${g(it.adj)}, not tax-effected`,PRE],[Math.round(it.adj*m.rate/100),`${g(it.adj)} × ${pc(m.rate)}`,"State tax has its own line. The federal effect is 21%."],[-e,`${g(-it.adj)} × 21%`,"Wrong sign. Add-backs raise tax and deductions lower it."]]),
+   `21% × ${g(it.adj)} = ${fmtS(e)}.`)});
+ if(m.rc)add("State rate change",`The blended state rate changed from ${m.s0}% to ${m.s}%, enacted this year and effective for this year. The beginning net temporary difference was ${fmt(m.D0)}, and it is remeasured at the new applicable tax rate.`,R.rate,[0],
+  RO([R.rate,`${g(m.D0)} × (${pc(m.rate0)} − ${pc(m.rate)})`],[[-R.rate,`${g(m.D0)} × (${pc(m.rate)} − ${pc(m.rate0)})`,(m.D0>=0?"Wrong direction. The beginning balance is a net DTA, so a lower rate shrinks it (expense) and a higher rate grows it (benefit).":"Wrong direction. The beginning balance is a net DTL, so a lower rate shrinks it (benefit) and a higher rate grows it (expense).")],[Math.round(m.D1*(m.rate0-m.rate)/100),`${g(m.D1)} × (${pc(m.rate0)} − ${pc(m.rate)})`,"Remeasure the beginning balance. The ending balance is already at the new rate."],[Math.round(m.D0*(m.s0-m.s)/100),`${g(m.D0)} × (${m.s0}% − ${m.s}%)`,"That's the change in the state rate before the federal benefit. Use the change in the applicable tax rate."]]),
+  `${fmt(m.D0)} × (${pc(m.rate0)} − ${pc(m.rate)}) = ${fmtS(R.rate)}.`,"It's a state rate change, so it goes in state and local income tax. The changes in tax laws or rates category is for U.S. federal changes.");
+ if(m.C)add("Research credits",`Research credits of ${d(m.C)} were generated and used against current tax.`,R.cred,[4],
+  RO([R.cred,`−${n(m.C)}, dollar for dollar`],[[-Math.round(m.C*.21),`−${n(m.C)} × 21%`,"A credit reduces tax dollar for dollar. It's already a tax amount."],[m.C,`${n(m.C)}`,"Wrong direction. A credit lowers tax."],[-Math.round(m.C*.79),`−${n(m.C)} × (1 − 21%)`,"A credit isn't netted for anything. It reduces tax dollar for dollar."]]),
+  `A credit lowers tax dollar for dollar: ${fmtS(R.cred)}.`);
+ if(!m.dom){
+ add("Foreign rate differential",`The Country X CFC earned U.S. GAAP pre-tax income of ${d(m.Gp)} and is taxed locally at ${P}. A CFC is a separate corporation, so the U.S. taxes its income currently only through inclusions such as NCTI.`,R.frate,[1],
+  RO([R.frate,`(${P} − 21%) × ${n(m.Gp)}`],[[Math.round(m.rf/1000*m.Gp),`${P} × ${n(m.Gp)}`,"That's the whole foreign tax. The statutory line already counted 21% of this income, so only the difference goes here."],[-R.frate,`(21% − ${P}) × ${n(m.Gp)}`,`Sign flipped. A rate ${rf>21?"above":"below"} 21% ${rf>21?"raises":"lowers"} expense.`],[Math.round((m.rf/1000-.21)*m.Lstat),`(${P} − 21%) × ${n(m.Lstat)}`,"Use U.S. GAAP income, the same base as the statutory line."]]),
+  `(${P} − 21%) × ${d(m.Gp)} = ${fmtS(R.frate)}.`);
+ if(m.rf>0){
+  add("Foreign nondeductible expenses",`Local nondeductible expenses of ${d(m.Nperm)} in the Country X return, taxed at the ${P} local statutory rate.`,R.fnd,[1],
+   RO([R.fnd,`${P} × ${n(m.Nperm)}`],[[m.Nperm,`${n(m.Nperm)}, not tax-effected`,PRE],[Math.round(.21*m.Nperm),`21% × ${n(m.Nperm)}`,"Local nondeductible items are taxed at the local statutory rate, not 21%."],[-R.fnd,`−${P} × ${n(m.Nperm)}`,"Wrong direction. Nondeductible expenses raise tax."]]),
+   `${P} × ${d(m.Nperm)} = ${fmtS(R.fnd)}.`,"It's a Country X item, so it goes in foreign tax effects. The nontaxable or nondeductible items category is for U.S. federal items.");
+   add("Foreign permanent GAAP adjustment",`${m.pnm} reduced U.S. GAAP pre-tax income by ${d(Math.abs(m.padj))}. It never enters the local books or the local tax base, and it never reverses.`,R.fpa,[1],
+   RO([R.fpa,`${P} × ${g(-m.padj)}`],[[-R.fpa,`${P} × ${g(m.padj)}`,`Wrong sign. Income that is in book income but never taxed locally lowers the rate, and the reverse raises it.`],[-m.padj,`${g(-m.padj)}, not tax-effected`,PRE],[Math.round(-.21*m.padj),`21% × ${g(-m.padj)}`,"The local tax is at the local statutory rate, not 21%."],[0,`0, it's a book-only item`,"A permanent difference changes the rate. Only temporary differences net out."]]),
+   `${P} × ${g(-m.padj)} = ${fmtS(R.fpa)}.`,"It's a Country X item, so it goes in foreign tax effects. The nontaxable or nondeductible items category is for U.S. federal items.");
+ }
+ add("Branch foreign tax",`Country E taxed the branch's income of ${d(m.BI)} at ${PB}: ${d(m.Fb)} of foreign tax. The branch is part of the U.S. company, so the statutory line already taxes this income at 21%.`,R.bft,[1],
+  RO([R.bft,`${n(m.Fb)}, foreign tax paid`],[[Math.round(m.BI*(m.rb/1000-.21)),`(${PB} − 21%) × ${n(m.BI)}`,"That's the CFC answer. A branch is taxed by the U.S. at 21% right away, and the foreign tax is on top of that."],[0,`0, the U.S. already taxes it`,"The Country E tax is a separate foreign tax. It adds expense, and the credit that offsets it goes on its own line."],[-m.Fb,`−${n(m.Fb)}`,"Wrong direction. Paying foreign tax adds expense."]]),
+  `The foreign tax of ${d(m.Fb)} is expense on top of the 21% U.S. tax.`);
+ add("Branch foreign tax credit",`Foreign tax credit allowed on the branch tax: the lesser of the ${d(m.Fb)} paid and the ${d(m.lim5)} limitation, which reflects ${d(m.A)} of expenses allocated to the branch basket.`,R.bftc,[4,3],
+  RO([R.bftc,`−${n(m.allow)}, lesser of ${n(m.Fb)} and ${n(m.lim5)}`],[[-m.Fb,`−${n(m.Fb)}, all the tax paid`,"The credit is capped at the limitation."],[-m.USb,`−${n(m.USb)}, the U.S. tax before credits`,"The credit can't exceed the limitation, which is lower after the allocated expenses."],[-Math.round(m.allow*.21),`−${n(m.allow)} × 21%`,"A credit is already a tax amount. Don't multiply by 21%."],[m.allow,`${n(m.allow)}`,"Wrong direction. A credit lowers tax."]]),
+  `The credit is the lesser of ${d(m.Fb)} and ${d(m.lim5)}: ${fmtS(R.bftc)}.`,"Either tax credits or cross-border tax laws is accepted.");
+ if(m.Ex>0)add("Excess credit carryforward asset",`The ${d(m.Ex)} of branch foreign tax above the limitation carries forward, and a deferred tax asset is recognized for it.`,R.bdta,[4],
+  RO([R.bdta,`−${n(m.Ex)}, deferred income tax benefit`],[[0,`0, nothing until the credit is used`,"ASC 740 recognizes a deferred tax asset for the carryforward now, subject to a valuation allowance."],[m.Ex,`${n(m.Ex)}`,"Wrong direction. Recording a deferred tax asset gives a deferred income tax benefit."],[-Math.round(m.Ex*.21),`−${n(m.Ex)} × 21%`,"The carryforward is already a tax amount. Don't multiply by 21%."]]),
+  `Recording the deferred tax asset gives a ${fmtS(R.bdta)} deferred income tax benefit, which offsets the foreign tax above the limit.`);
+ if(m.va)add("Valuation allowance on credit",`Management concludes the ${d(m.Ex)} credit carryforward is not more likely than not to be used, so a full valuation allowance is recorded against the asset.`,R.bva,[5],
+  RO([R.bva,`${n(m.Ex)}, the allowance`],[[-m.Ex,`−${n(m.Ex)}`,"Wrong direction. A valuation allowance writes down the asset and adds expense."],[0,`0, it nets against the asset`,"The asset's benefit is its own line. The allowance reverses it, and that reversal is a rate item."],[Math.round(m.Ex*.21),`${n(m.Ex)} × 21%`,"The allowance is already a tax amount."]]),
+  `The allowance equals the ${d(m.Ex)} asset, so it adds ${fmtS(R.bva)}.`);
+ if(!m.hte)add("NCTI, net of credit",`Net U.S. tax on NCTI of ${fmt(m.Un)} after the §250 deduction and the 90% deemed-paid credit.`,R.ncti,[3],
+  RO([R.ncti,`${n(m.pre)} − ${n(m.ftc)}`],[[m.pre,`${n(m.pre)} − 0`,"That's before the foreign tax credit."],[Math.round(.126*m.TIc),`${n(m.TIc)} × 12.6%`,"That's the rate before credits. The line is the net tax."],[-R.ncti,`${n(m.ftc)} − ${n(m.pre)}`,"Wrong sign. Residual U.S. tax adds to the rate."]]),
+  `The net U.S. tax of ${fmt(m.Un)} is the line.`,"NCTI is a cross-border tax law item.");
+ }
+ const dist=[
+  ()=>({t:`Temporary differences net to ${fmtS(m.T)} for the domestic business, creating deferred taxes at the applicable tax rate.`,why:"Temporary differences move tax between current and deferred, so the deferred tax offsets the current tax and the ETR doesn't move."}),
+  ()=>({t:`The company used ${d(m.Nused)} of NOL carryforwards this year.`,why:"Using an NOL cuts current tax but reverses the NOL deferred tax asset by the same amount, so the ETR doesn't move."}),
+  ()=>({t:`Federal and state estimated tax payments totaled ${d(m.pay)}.`,why:"Payments settle a payable that is already recorded. They don't touch expense, so they stay out of the rate rec."}),
+  ()=>({t:`The CFC's ${fmt(m.Tloc)} of local tax was ${fmt(m.Cf)} current and ${fmt(m.Df)} deferred.`,why:"The split between current and deferred doesn't change total tax or the rate. The rate differential line already captures the local statutory rate."}),
+  ()=>({t:`Management asserts that the CFC's earnings are indefinitely reinvested, so it records no deferred tax on the outside basis difference.`,why:"Under the assertion nothing is recorded, so there's nothing to reconcile."})];
+ take(m.dom?dist.slice(0,3):dist,L.d).forEach(f=>items.push({...f(),lab:"",in:false,e:0,c:[],opts:[]}));
+ shuffle(items);
+ const stOpts=RO([m.rr.stat,`${n(m.PTI)} × 21%`],m.dom?[[Math.round(.21*m.TI0),`${n(m.TI0)} × 21%`,"That's taxable income. The rec starts from pre-tax book income, so permanent and temporary differences can be explained below it."],[Math.round(m.rate/100*m.PTI),`${n(m.PTI)} × ${pc(m.rate)}`,"That's the blended rate including state. The rec starts from the federal 21%, and state tax gets its own line."],[Math.round(.25*m.PTI),`${n(m.PTI)} × 25%`,"The rec starts from the U.S. federal statutory rate, 21%."]]:[[Math.round(.21*c.B),`${n(c.B)} × 21%`,"That's domestic income only. Consolidated pre-tax income includes the branch and the CFC."],[Math.round(.21*(m.PTI-m.Gp)),`${n(m.PTI-m.Gp)} × 21%`,"That leaves out the CFC's income. The statutory line covers all pre-tax income, and the foreign rate line adjusts for the rate."],[Math.round(.21*(c.B+m.Gp)),`${n(c.B+m.Gp)} × 21%`,"That leaves out the branch's income. A branch is part of the U.S. company."],[Math.round(.25*m.PTI),`${n(m.PTI)} × 25%`,"The rec starts from the U.S. federal statutory rate, 21%. State taxes get their own line."]]);
+ return{mode:"rec",title:"Worksheet 6: Rate rec",intro:"Explain the effective tax rate. Decide which facts belong in the rate reconciliation"+(L.cat?", pick the right calculation for each tax effect, and assign each line its ASU 2023-09 category":" and pick the right calculation for each tax effect")+". Temporary differences stay out. The reconciliation has to tie to the total provision you built, with a small rounding line given at the bottom.",
+  items,stOpts,stat:m.rr.stat,cat:L.cat,cats:CAT,pti:m.PTI,tax:m.TE,other:m.other,
+  g1:[["Pre-tax income","$"+n(m.PTI)],["Total income tax expense, from Worksheet 5","$"+n(m.TE)],["Effective tax rate",pc(m.etr)]],
+  carry:[["Total provision",d(m.TE)],["Effective tax rate",pc(m.etr)],["Rounding and other",fmtS(m.other)]],next:"Worksheet 7, TARF",nextT:"The same provision now has to roll through the tax accounts: income taxes payable and net deferred taxes."};
+}
+function ch7(m,c){
+ const df=c.diff,easy=df==="easy",L={d:easy?1:df==="medium"?2:3,cat:!easy},items=[];
+ const REVD="Reversed. The debits and credits are on the wrong sides.";
+ const add=(lab,t,ent,b,ds,why)=>items.push({lab,t,in:true,ent,b:[b],opts:EO(ent,ds),why});
+ const defE=v=>v>=0?[dr("PD",v),cr("DTA",v)]:[dr("DTA",-v),cr("PD",-v)];
+ add("Current provision",`The provision accrues current income tax expense of ${d(m.curTot)} for the ${m.dom?"domestic operations":"domestic, branch and CFC operations"}.`,[dr("PC",m.curTot),cr("PAY",m.curTot)],0,
+  [[[dr("PC",m.curTot),cr("CASH",m.curTot)],"Expense is accrued when incurred, not when paid. The credit is taxes payable, not cash."],[[dr("PD",m.curTot),cr("PAY",m.curTot)],"This is the current provision, so the debit is current expense, not deferred expense."],[[dr("PAY",m.curTot),cr("PC",m.curTot)],REVD],[[dr("PC",m.curTot),cr("DTA",m.curTot)],"Current tax is owed now. It goes to income taxes payable, not to deferred taxes."]],
+  `Current tax is accrued when incurred: Dr current expense, Cr income taxes payable.`);
+ const pay=(lab,t,v)=>add(lab,t,[dr("PAY",v),cr("CASH",v)],2,[[[dr("PC",v),cr("CASH",v)],"A payment doesn't create expense. The expense was already accrued, so the payment reduces the payable."],[[dr("CASH",v),cr("PAY",v)],REVD],[[dr("DTA",v),cr("CASH",v)],"Payments settle current tax. They don't touch deferred taxes."],[[dr("PAY",v),cr("PC",v)],"That records a benefit. A payment is cash going out, not a reduction of expense."]],`Payments settle the payable: Dr income taxes payable, Cr cash. No expense, because the expense was accrued when incurred.`);
+ pay("Estimated payments",`The company made federal and state estimated payments of ${d(m.pay)}.`,m.pay);
+ if(!m.dom)pay("Branch tax paid",`The Country E branch's foreign tax of ${d(m.Fb)} was paid in cash.`,m.Fb);
+ if(!m.dom&&m.Cf>0)pay("CFC local tax paid",`The CFC paid ${d(m.Cf)} of local current income tax in cash.`,m.Cf);
+ const dfd=(lab,t,v,why)=>add(lab,t,defE(v),1,[[defE(-v),"Reversed. A higher net deferred liability (or lower asset) is expense, and the reverse is a benefit."],[[dr("PC",Math.abs(v)),cr("DTA",Math.abs(v))],"This is a deferred item, so it hits deferred expense, not current expense."],[[dr("PD",Math.abs(v)),cr("PAY",Math.abs(v))],"A deferred item moves the net deferred account, not taxes payable."],[[dr("PD",Math.round(Math.abs(v)*.21)),cr("DTA",Math.round(Math.abs(v)*.21))],"The amount is already a tax amount. Don't multiply by 21%."]],why);
+ dfd("Domestic deferred",`The domestic provision shows deferred income tax ${m.PD>=0?"expense":"benefit"} of ${d(Math.abs(m.PD))} from the change in temporary differences and the NOL asset.`,m.PD,`A ${m.PD>=0?"decrease in the net asset is deferred expense: Dr deferred expense, Cr net deferred tax asset":"increase in the net deferred tax asset is a deferred income tax benefit: Dr net deferred tax asset, Cr deferred income tax expense"}.`);
+ if(!m.dom&&m.Df!==0)dfd("CFC deferred",`The CFC recorded local deferred tax ${m.Df>=0?"expense":"benefit"} of ${d(Math.abs(m.Df))}.`,m.Df,`The CFC's deferred tax moves the net deferred account the same way: ${m.Df>=0?"expense reduces the net asset":"a benefit raises it"}.`);
+ if(m.bDef>0)add("Branch credit asset",`A deferred tax asset of ${d(m.bDef)} is recognized on the branch's excess foreign tax credit carryforward, with no valuation allowance.`,[dr("DTA",m.bDef),cr("PD",m.bDef)],1,[[[dr("PD",m.bDef),cr("DTA",m.bDef)],"Reversed. Recording a deferred tax asset gives a deferred income tax benefit."],[[dr("PAY",m.bDef),cr("PC",m.bDef)],"The credit carryforward is a deferred item, not current."],[[dr("DTA",Math.round(m.bDef*.21)),cr("PD",Math.round(m.bDef*.21))],"The carryforward is already a tax amount. Don't multiply by 21%."]],`A credit carryforward creates a deferred tax asset: Dr net deferred tax asset, Cr deferred expense.`);
+ const outs=[
+  ()=>({k:"Property tax",t:`Property tax of ${d(ri(8,30)*100)} on the corporate headquarters was paid and recorded in property tax expense.`,why:"Property tax isn't an income tax. It stays out of the income tax accounts."}),
+  ()=>({t:`The first estimated payment for next year, ${d(ri(10,40)*100)}, will be paid in January.`,why:"It's paid after year end, so it doesn't move this year's balances."}),
+  ()=>({k:"Sales and use tax",t:`Sales and use tax of ${d(ri(5,25)*100)} was collected from customers and remitted through a sales tax payable account.`,why:"Sales tax isn't an income tax. It never touches the income tax accounts."}),
+  ()=>({k:"Payroll tax",t:`Payroll taxes of ${d(ri(20,60)*100)} were withheld from employees and remitted through payroll liability accounts.`,why:"Payroll taxes aren't income taxes of the company. They don't move these accounts."})];
+ const scr=[
+  ["Property tax","property tax accrued on the headquarters building"],["Sales and use tax","sales and use tax accrued on purchases"],["Payroll tax","employer payroll tax accrued for the quarter"]];
+ const sel=take(scr,easy?1:df==="medium"?1:2),used=sel.map(x=>x[0]);
+ take(outs.filter(f=>{const o=f();return !o.k||!used.includes(o.k)}),L.d).forEach(f=>{const o=f();delete o.k;items.push({...o,lab:"",in:false,ent:[],b:[],opts:[]})});
+ let glAdd=0;
+ sel.forEach(([lab,txt])=>{const X=ri(6,30)*100;glAdd+=X;
+  const ent=[dr("OX",X),cr("PC",X),dr("PAY",X),cr("OL",X)];
+  items.push({lab:lab+" in tax accounts",t:`Trial balance review: the client posted ${d(X)} of ${txt} to the income tax accounts (Dr current income tax expense, Cr income taxes payable).`,in:false,scrub:true,ent,b:[],
+   opts:EO(ent,[[[dr("OX",X),cr("PC",X)],"That moves only the expense. The credit also sits in income taxes payable, so the liability has to move too."],[[dr("PAY",X),cr("OL",X)],"That moves only the liability. The debit also sits in current income tax expense, so the expense has to move too."],[[dr("PC",X),cr("OX",X),dr("OL",X),cr("PAY",X)],REVD],[[dr("OX",X),cr("PC",X),dr("PAY",X),cr("CASH",X)],"The liability moves to accrued non-income taxes. Nothing was paid, so cash isn't involved."]]),
+   why:`${lab} isn't an income tax. Reclass it out of both tax accounts: Dr non-income tax expense, Cr current income tax expense, Dr income taxes payable, Cr accrued non-income taxes. Then the trial balance ties to the provision.`})});
+ shuffle(items);
+ return{mode:"tarf",title:"Worksheet 7: TARF",intro:"Roll the income tax accounts, starting from the client's trial balance (TB). Review it first: non-income taxes posted to the income tax accounts have to be reclassed out so the TB ties to the provision. Decide which facts move the accounts, pick the journal entry for each"+(L.cat?", and assign each to its row of the rollforward":"")+". Each account has to land on its ending balance, and the P&L has to split into the current and deferred expense you built.",
+  items,cat:L.cat,cats:BK3,
+  g1:[["Reported current expense","$"+n(m.curTot)],["Reported deferred expense (benefit)",m.defTot<0?"($"+n(m.defTot)+")":"$"+n(m.defTot)],["Reported total provision","$"+n(m.TE)]],
+  beg:{PAY:m.PB,DTA:m.dt0},end:{PAY:m.PBe,DTA:m.dt1},rep:{pc:m.curTot,pd:m.defTot},gl:{PAY:m.PBe+glAdd,PC:m.curTot+glAdd},
+  carry:[["Ending income taxes payable (receivable)",fmt(m.PBe)],["Ending net deferred tax asset/(liability)",fmt(m.dt1)],["Total provision",d(m.TE)]],next:"",nextT:""};
+}
+const CH=[null,null,ch2,ch3,ch4,ch5,ch6,ch7];
+const CHS=()=>S.scope==="dom"?[1,2,3,6,7]:[1,2,3,4,5,6,7];
+const wnum=ch=>CHS().indexOf(ch)+1;
+const nextOf=ch=>{const a=CHS();return a[a.indexOf(ch)+1]||0};
+const SCN={dom:"Domestic",multi:"Multinational"};
+function domText(D){
+ if(D.next==="Worksheet 4, stat to GAAP"){D.next="Worksheet 4, rate rec";D.nextT="The domestic provision is built: current plus deferred. Now explain the ETR, then roll the tax accounts."}
+ const fx=v=>typeof v==="string"?v.replace("Total income tax expense, from Worksheet 5","Total income tax expense, Worksheets 2 and 3").replace("Total provision, Worksheet 5","Total provision, Worksheets 2 and 3").replace(/Worksheet ([67])/g,(x,k)=>"Worksheet "+(k==="6"?4:5)):Array.isArray(v)?v.map(fx):v&&typeof v==="object"?(Object.keys(v).forEach(k=>{if(k!=="opts"&&k!=="o")v[k]=fx(v[k])}),v):v;
+ return fx(D)}
+/* zero shown as a dash is for table cells only; in sentences and arithmetic it reads as 0 */
+const zt=v=>typeof v==="string"?v.replace(/–/g,(m,off,str)=>/[A-Za-z']/.test(str.slice(0,off).trimEnd().slice(-1))?"$0":"0"):v;
+function zfix(D){const f=o=>{if(!o)return;o.t=zt(o.t);o.why=zt(o.why);(o.o||o.opts||[]).forEach(x=>{x.why=zt(x.why);if(x.e!==undefined&&x.e!==null)x.e=zt(x.e)})};(D.steps||[]).forEach(f);(D.items||[]).forEach(f)}
+const TITLES=["","TI calculation","Current tax","Deferred taxes","Stat to GAAP","Foreign operations","Rate rec","TARF"];
+
+/* ---------- Game state ---------- */
+let S={diff:"medium",scope:"multi",ch:1,prog:{},st:{},acc:0,run:Date.now()};
+try{const x=localStorage.getItem("prov-diff");if(LV[x])S.diff=x;const y=localStorage.getItem("prov-scope");if(SCN[y])S.scope=y}catch(e){}
+// The clock runs only while the page is visible.
+const elapsed=()=>S.acc+(S.run?Date.now()-S.run:0);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S.run){S.acc+=Date.now()-S.run;S.run=0}save()}else if(!S.run&&!allDone())S.run=Date.now()});
+const randCase=()=>1000+Math.floor(Math.random()*89000);
+const NP=7;
+const maxCh=()=>{const a=CHS();let i=0;while(S.prog[a[i]]&&i<a.length-1)i++;return a[i]};
+const reach=c=>CHS().indexOf(c)<=CHS().indexOf(maxCh());
+const allDone=()=>!!S.prog[NP];
+const CHD={};
+function chData(ch){if(CHD.no!==S.no||CHD.diff!==S.diff||CHD.sc!==S.scope){for(const k in CHD)delete CHD[k];CHD.no=S.no;CHD.diff=S.diff;CHD.sc=S.scope}
+ if(!CHD[ch]){rnd=mulberry32((S.no*7919+LI[S.diff]*104729+ch*1299709)>>>0);CHD[ch]=CH[ch](S.M,{B:S.B,diff:S.diff,items:S.items});if(S.scope==="dom")domText(CHD[ch]);zfix(CHD[ch]);rnd=Math.random}
+ return CHD[ch]}
+function openCase(no,diff,scope){
+ scope=scope||S.scope;if(S.items)save();
+ const c=gen(no,diff);c.scope=scope;
+ Object.assign(S,c,{diff,scope,acc:0,run:Date.now(),hints:0,errs:0,seen:[],prog:{},st:{},wa:{},ch:1,ans:c.items.map(()=>({cls:null,pick:null,fixed:false}))});
+ S.M=model(c);
+ const sv=getSave(no,diff,scope);
+ if(sv&&sv.ans&&sv.ans.length===S.items.length)Object.assign(S,{ans:sv.ans,hints:sv.hints,errs:sv.errs,seen:sv.seen||[],prog:sv.prog||{},st:sv.st||{},wa:sv.wa||{},ch:sv.ch||1,acc:sv.elapsed||0});
+ if(allDone())S.run=0;
+ try{localStorage.setItem("prov-diff",diff);localStorage.setItem("prov-scope",scope)}catch(e){}
+ $("foot").textContent="Practice data for learning only, not tax advice. OBBBA changes are included.";
+ $("lede").textContent=scope==="dom"?"Build a domestic ASC 740 provision, step by step.":"Build a multinational ASC 740 provision, step by step.";
+ document.querySelectorAll(".case .seg button[data-s]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===scope));
+ try{history.replaceState(null,"","#case="+no+"&lvl="+diff+"&scope="+scope)}catch(e){}
+ $("caseNo").textContent="#"+S.no;$("coName").textContent=S.co;$("caseIn").value="";
+ document.querySelectorAll(".bar .seg button[data-d]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===S.diff));
+ showChapter(CHS().includes(S.ch)&&reach(S.ch)?S.ch:maxCh(),true);
+}
+function renderChaps(){
+ $("chaps").innerHTML=CHS().map(c=>{const cls=S.prog[c]?"done":c===S.ch?"on":"";const open=reach(c);
+  return`<li class="${cls} ${open?"btn":"lock"}" ${open?`data-c="${c}" role="button" tabindex="0"`:""}><b>${S.prog[c]?"✓":wnum(c)}</b><span>${TITLES[c]}</span>${open?"":"<i>locked</i>"}</li>`}).join("");
+}
+function showChapter(ch,first){
+ S.ch=ch;renderChaps();$("disc").classList.remove("on");$("msg").className="msg";
+ const one=ch===1,ws=ch>=6,lw=one||ws;
+ $("given1").style.display=lw?"":"none";$("lines").style.display=lw?"":"none";$("steps").style.display=lw?"none":"";
+ $("check").style.display=lw?"":"none";$("cRec").style.display=lw?"":"none";$("cTie").style.display=lw?"":"none";
+ $("cGiv").style.display=lw?"none":"";$("cWork").style.display=lw?"none":"";
+ $("mL1").textContent=lw?"Unexplained":"Step";$("mL2").textContent=lw?"Lines done":"Progress";
+ $("ties").innerHTML="";
+ const gl=document.querySelectorAll("#given1 span");
+ if(one){
+  gl[0].textContent="Pre-tax book income";gl[1].textContent="Taxable income before state tax and NOL";gl[2].textContent="Book/tax difference";
+  $("recH").textContent="Your reconciliation";
+  $("wpT").textContent=S.co+": TI calculation, FY2026";$("wpS").textContent="";
+  $("intro").hidden=true;
+  
+  render1();update1();
+  if(first&&!S.prog[1])$("msg").textContent=`${S.items.length} items to classify and adjust. Start anywhere.`;
+ }else if(ws){
+  const D=chData(ch);wsEnsure(ch,D);
+  D.g1.forEach(([k,v],i)=>{gl[i].textContent=k;document.querySelectorAll("#given1 b")[i].textContent=v});
+  $("recH").textContent=D.mode==="rec"?"Your rate reconciliation":"Your rollforward";
+  $("wpT").textContent=S.co+" · "+D.title;$("wpS").textContent="";
+  $("intro").hidden=true;
+  
+  renderWs();updateWs();
+  if(first&&!S.prog[ch])$("msg").textContent=D.mode==="rec"?`${D.items.length} facts, ${D.items.filter(i=>!i.in).length} of them don't belong. Start with the statutory line.`:`${D.items.length} facts, ${D.items.filter(i=>!i.in).length} of them don't belong in the rollforward. Start anywhere.`;
+ }else{
+  const D=chData(ch);
+  $("wpT").textContent=S.co+" · "+D.title;$("wpS").textContent="";
+  $("intro").hidden=true;
+  $("giv").innerHTML=D.giv.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join("");
+  
+  if(!S.st[ch])S.st[ch]={i:0,w:{},h:{}};
+  renderSteps();
+  if(first&&!S.prog[ch])$("msg").textContent=`${D.steps.length} steps. Each one unlocks the next.`;
+ }
+ if(S.prog[ch]){ch===1?win1(true):ws?winWs(ch,true):winStep(ch,true)}
+ tick();save();
+}
+/* ----- Worksheet 1 UI ----- */
+function render1(){
+ $("gB").textContent="$"+n(S.B);$("gT").textContent="$"+n(S.T);$("gD").textContent=fmtS(S.T-S.B).replace("+","+$").replace("(","($");
+ $("lines").innerHTML=S.items.map((it,i)=>`<div class="ln" id="L${i}"><div class="tx">${it.t}</div>
+  <div class="ctl"><div class="seg io" role="group" aria-label="Classification"><button data-i="${i}" data-c="P" aria-pressed="false">Permanent</button><button data-i="${i}" data-c="T" aria-pressed="false">Temporary</button><button data-i="${i}" data-c="N" aria-pressed="false">No difference</button></div></div>
+  <div class="ch" id="H${i}" role="group" aria-label="Adjustment" hidden>${it.opts.map((o,k)=>`<button class="amt" data-i="${i}" data-k="${k}" aria-pressed="false">${lab(o.v)}${o.e?`<span class="e"> = ${o.e}</span>`:""}</button>`).join("")}</div>
+  <p class="why" id="W${i}" hidden></p></div>`).join("");
+ S.ans.forEach((a,i)=>{if(a.fixed){$("L"+i).classList.add("hint");$("W"+i).hidden=false;$("W"+i).textContent=S.items[i].why}});
+ $("hints").textContent=S.hints;$("errs").textContent=S.errs;
+}
+const lineRight=i=>{const a=S.ans[i],it=S.items[i];return a.cls===it.cls&&a.pick!=null&&it.opts[a.pick].v===it.adj};
+function rec(){
+ const grp={P:[],T:[],N:[]};let calc=S.B;
+ S.items.forEach((it,i)=>{const a=S.ans[i];if(a.cls==null||a.pick==null)return;const v=it.opts[a.pick].v;calc+=v;if(v!==0)grp[a.cls].push([it.lab,v])});
+ const sec=(h,k)=>{const r=grp[k];if(!r.length)return"";return`<tr class="h"><td colspan="2">${h}</td></tr>`+r.map(([l,v])=>`<tr><td class="ind">${l}</td><td>${fmtS(v)}</td></tr>`).join("")+`<tr class="sub"><td class="ind">Subtotal</td><td>${fmtS(r.reduce((s,x)=>s+x[1],0))}</td></tr>`};
+ const gap=S.T-calc;
+ const html=`<thead><tr><th></th><th>Add / (deduct)</th></tr></thead><tbody><tr class="b"><td>Pre-tax book income</td><td>${n(S.B)}</td></tr>${sec("Permanent differences","P")}${sec("Temporary differences","T")}${sec("Classified as no difference","N")}<tr class="t"><td>Taxable income, your calculation</td><td>${n(calc)}</td></tr><tr class="b"><td>Taxable income, target</td><td>${n(S.T)}</td></tr><tr class="chk"><td>Check: difference</td><td class="${gap===0?"z":""}">${gap===0?"0":fmt(gap)}</td></tr></tbody>`;
+ return{html,gap,calc};
+}
+function update1(){
+ const r=rec();$("rf").innerHTML=r.html;
+ $("sGap").textContent=r.gap===0?"0":n(r.gap);$("sGap").classList.toggle("zero",r.gap===0);
+ const dn=!!S.prog[1];
+ S.ans.forEach((a,i)=>{
+  $("H"+i).hidden=a.cls==null;
+  document.querySelectorAll(`#H${i} button`).forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.k===a.pick);b.disabled=a.fixed||dn});
+  document.querySelectorAll(`.io button[data-i="${i}"]`).forEach(b=>{b.setAttribute("aria-pressed",b.dataset.c===a.cls);b.disabled=a.fixed||dn})});
+ const done=S.items.filter((_,i)=>lineRight(i)).length,all=S.items.length;
+ $("sBar").style.width=$("mBar").style.width=(done/all*100)+"%";
+ $("mGap").textContent=$("sGap").textContent;$("mGap").classList.toggle("zero",r.gap===0);$("mDone").textContent=done+"/"+all;
+ $("sProg").textContent=r.gap===0&&done<all?"The totals tie, but some lines are still off. Check the classifications and amounts.":"";
+ if(done===all&&!dn)win1(false);
+ save();
+}
+function record(ch){S.prog[ch]={t:Math.floor(elapsed()/1000),h:S.hints,e:S.errs};if(ch===NP){S.acc=elapsed();S.run=0;saveBest()}tick()}
+function win1(again){
+ if(!again)record(1);
+ document.querySelectorAll("#lines .ln").forEach(l=>{if(!l.classList.contains("hint"))l.classList.add("ok");l.classList.remove("bad")});
+ document.querySelectorAll("#lines button").forEach(x=>x.disabled=true);
+ $("msg").className="msg win";$("msg").textContent=again?"Worksheet 1 is completed.":`Reconciled and tied. Worksheet 1 is completed with ${S.hints} hint${S.hints===1?"":"s"} and ${S.errs} error${S.errs===1?"":"s"} so far.`;
+ let P=0,T=0;S.items.forEach(it=>{if(it.cls==="P")P+=it.adj;if(it.cls==="T")T+=it.adj});
+ const r=rec(),row=(l,v,c)=>`<tr${c?` class="${c}"`:""}><td>${l}</td><td>${v}</td></tr>`;
+ showDisc("Worksheet 1 completed","Here is your reconciliation, with where each piece goes next. Permanent differences feed the rate reconciliation, temporary differences feed the deferred tax schedule, and the taxable income starts the current tax computation.",r.html,
+  `<thead><tr><th>Where it goes next</th><th>Amount</th></tr></thead><tbody>${row("Taxable income before state tax and NOL, to Worksheet 2",n(S.T),"b")}${row("Permanent differences, net",fmtS(P))}${row("Tax effect at 21%, to the rate rec in Worksheet ${wnum(6)}",fmtS(per(P,21)))}${row("Temporary differences, net",fmtS(T))}${row("Tax effect at 21%, to Worksheet 3 deferred (positive builds DTAs, negative builds DTLs)",fmtS(per(T,21)))}</tbody>`,
+  "Next: Worksheet 2, current tax","Take this taxable income through the state deduction, the NOL limit, credits and payments to current tax payable.",2,1);
+ renderChaps();
+}
+$("lines").addEventListener("click",e=>{if(S.ch!==1||S.prog[1])return;
+ const c=e.target.closest(".io button"),k=e.target.closest(".ch button");
+ if(c){const i=+c.dataset.i;S.ans[i].cls=c.dataset.c;clearMark(i);update1();return}
+ if(k){const i=+k.dataset.i;S.ans[i].pick=+k.dataset.k;clearMark(i);update1()}});
+const clearMark=i=>{$("L"+i).classList.remove("bad");$("W"+i).hidden=true};
+function wrongWhy(i){const it=S.items[i],a=S.ans[i],m=[];
+ if(a.cls!==it.cls)m.push(CW[it.cls]);
+ if(a.pick==null)m.push("Pick the adjustment.");else if(it.opts[a.pick].v!==it.adj)m.push(it.opts[a.pick].why);
+ return m.join(" ")}
+$("check").onclick=()=>{if(S.ch>=6&&!S.prog[S.ch]){wsCheck();return}if(S.ch!==1||S.prog[1])return;let bad=0,open=0;
+ let neu=0;S.items.forEach((_,i)=>{const L=$("L"+i);
+  if(S.ans[i].cls===null){open++;return}
+  if(lineRight(i))L.classList.add("ok");else{L.classList.add("bad");bad++;neu+=seenErr("1:"+i+":"+S.ans[i].cls+":"+S.ans[i].pick);const w=$("W"+i);w.hidden=false;w.textContent=wrongWhy(i)}});
+ S.errs+=neu;$("errs").textContent=S.errs;$("msg").className="msg";
+ $("msg").textContent=bad?`${bad} line${bad>1?"s":""} off${neu<bad?` (${bad-neu} already counted)`:""}. ${open} untouched.`:`Everything you've worked so far is right. ${open} line${open===1?"":"s"} to go.`;save()};
+// An error counts once per distinct wrong answer, so pressing Check again doesn't pile on.
+function seenErr(k){S.seen=S.seen||[];if(S.seen.includes(k))return 0;S.seen.push(k);return 1}
+/* ----- Step parts UI ----- */
+function renderSteps(){
+ const ch=S.ch,D=chData(ch),T=S.st[ch];const shown=Math.min(T.i,D.steps.length-1);
+ $("steps").innerHTML=D.steps.map((s,j)=>{if(j>T.i)return"";
+  const solved=j<T.i,wr=T.w[j]||[],hinted=T.h[j];
+  const chips=s.o.map((o,k)=>{const isR=o.v===s.ans,isW=wr.includes(k);const cls=solved&&isR?"r":isW?"x":"";
+   return`<button class="${cls}" data-j="${j}" data-k="${k}" aria-pressed="${solved&&isR}" ${solved||isW?"disabled":""}>${s.f(o.v)}${o.e?`<span class="e"> = ${o.e}</span>`:""}</button>`}).join("");
+  const lastWrong=wr.length&&!solved?s.o[wr[wr.length-1]].why:"";
+  return`<div class="stp${solved?(hinted?" hint":" ok"):""}" id="P${j}"><div class="tx">${s.t}</div><div class="ch${s.txt||s.calc?" one":""}" role="group" aria-label="Answer">${chips}</div>${solved?`<p class="why">${s.why}</p>`:lastWrong?`<p class="why bad">${lastWrong}</p>`:""}</div>`}).join("");
+ const wk=D.steps.slice(0,T.i).map(s=>`<tr><td>${s.lab}</td><td>${s.txt?"✓":s.f(s.ans)}</td></tr>`).join("");
+ $("wk").innerHTML=`<tbody>${wk||`<tr><td class="dim">Nothing yet</td><td></td></tr>`}</tbody>`;
+ const pr=T.i/D.steps.length;$("wBar").style.width=$("mBar").style.width=(pr*100)+"%";
+ $("mGap").textContent=T.i+"/"+D.steps.length;$("mGap").classList.remove("g");$("mDone").textContent=Math.round(pr*100)+"%";
+ $("hints").textContent=S.hints;$("errs").textContent=S.errs;
+ const cur=$("P"+Math.min(T.i,D.steps.length-1));if(cur&&T.i>0&&T.i<D.steps.length)cur.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+$("steps").addEventListener("click",e=>{const b=e.target.closest(".ch button");if(!b||S.prog[S.ch])return;
+ const ch=S.ch,D=chData(ch),T=S.st[ch],j=+b.dataset.j,k=+b.dataset.k;if(j!==T.i)return;
+ const s=D.steps[j],o=s.o[k];
+ if(o.v===s.ans){T.i++;$("msg").className="msg";$("msg").textContent="";if(T.i>=D.steps.length){renderSteps();winStep(ch,false)}else renderSteps()}
+ else{const w=(T.w[j]=T.w[j]||[]);if(!w.includes(k)){w.push(k);S.errs++}renderSteps()}
+ save()});
+function winStep(ch,again){
+ const D=chData(ch);if(!again)record(ch);
+ $("msg").className="msg win";
+ $("msg").textContent=D.final?`Case complete. Total time ${$("time").textContent}, ${S.hints} hint${S.hints===1?"":"s"}, ${S.errs} error${S.errs===1?"":"s"}.`:`${D.title.split(":")[0]} is completed.`;
+ const row=([l,v],i,a)=>`<tr${i===a.length-1?' class="t"':""}><td>${l}</td><td>${v}</td></tr>`;
+ const wk=D.steps.map(s=>`<tr><td>${s.lab}</td><td>${s.txt?"✓":s.f(s.ans)}</td></tr>`).join("");
+ showDisc(D.title.split(":")[0]+" completed",D.final?"Every worksheet ties out. Current plus deferred expense equals the total provision, the rate reconciliation explains the ETR, and the rollforward lands on the ending balances.":"Here is your worksheet, with what carries into the next worksheet.",
+  `<thead><tr><th>Your worksheet</th><th>Amount</th></tr></thead><tbody>${wk}</tbody>`,
+  `<thead><tr><th>What carries forward</th><th>Amount</th></tr></thead><tbody>${D.carry.map(row).join("")}</tbody>`,
+  D.final?"Case complete":"Next: "+D.next,D.final?"Share your result, or try another case at a different level.":D.nextT,D.final?0:nextOf(ch),ch);
+ renderChaps();
+}
+/* ----- Worksheets 6 and 7: worksheets ----- */
+function wsEnsure(ch,D){S.wa=S.wa||{};if(!S.wa[ch]||S.wa[ch].ans.length!==D.items.length)S.wa[ch]={st:{pick:null,fixed:false},ans:D.items.map(()=>({io:null,cat:"",pick:null,fixed:false}))};return S.wa[ch]}
+function renderWs(){
+ const ch=S.ch,D=chData(ch),A=S.wa[ch],rec=D.mode==="rec";
+ const optsC=`<option value="">${rec?"Category…":"Row…"}</option>`+D.cats.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+ const chip=(o,i,k)=>rec?`<button class="amt" data-i="${i}" data-k="${k}" aria-pressed="false">${fmt(o.v)==="–"?"0":fmt(o.v)}<span class="e"> = ${o.e}</span></button>`:`<button data-i="${i}" data-k="${k}" aria-pressed="false">${jeHtml(o.ent)}</button>`;
+ let h="";
+ if(rec)h+=`<div class="ln" id="L-1"><div class="tx">Tax at the U.S. federal statutory rate<small>Which calculation is right?</small></div><div class="ch" id="H-1" role="group" aria-label="Statutory tax">${D.stOpts.map((o,k)=>chip(o,-1,k)).join("")}</div><p class="why" id="W-1" hidden></p></div>`;
+ h+=D.items.map((it,i)=>`<div class="ln" id="L${i}"><div class="tx">${it.t}</div>
+  <div class="ctl"><div class="seg io" role="group" aria-label="In or out"><button data-i="${i}" data-io="in" aria-pressed="false">${rec?"In rec":"In TARF"}</button><button data-i="${i}" data-io="out" aria-pressed="false">${rec?"Not in rec":"Not in TARF"}</button>${rec?"":`<button data-i="${i}" data-io="scrub" aria-pressed="false">Reclass out</button>`}</div>
+  ${D.cat?`<select id="C${i}" data-i="${i}" aria-label="${rec?"ASU 2023-09 category":"Rollforward row"}">${optsC}</select>`:""}</div>
+  <div class="ch" id="H${i}" role="group" aria-label="${rec?"Tax effect":"Journal entry"}" hidden>${it.opts.map((o,k)=>chip(o,i,k)).join("")}</div>
+  <p class="why" id="W${i}" hidden></p></div>`).join("");
+ if(rec)h+=`<div class="ln"><div class="tx">Rounding and other, given<small>Small differences from rounding each line to $1 thousand</small></div><div><b>${fmtS(D.other)}</b></div></div>`;
+ $("lines").innerHTML=h;
+ A.ans.forEach((a,i)=>{if(a.fixed){$("L"+i).classList.add("hint");$("W"+i).hidden=false;$("W"+i).textContent=wsExplain(i)}});
+ if(rec&&A.st.fixed){$("L-1").classList.add("hint");$("W-1").hidden=false;$("W-1").textContent=wsExplain(-1)}
+ $("hints").textContent=S.hints;$("errs").textContent=S.errs;
+}
+function wsPickVal(D,A,i){if(D.mode==="rec"){if(i<0)return A.st.pick==null?0:D.stOpts[A.st.pick].v;const a=A.ans[i];return a.io==="in"&&a.pick!=null?D.items[i].opts[a.pick].v:0}return null}
+function wsRight(i){
+ const ch=S.ch,D=chData(ch),A=S.wa[ch],rec=D.mode==="rec";
+ if(i<0)return A.st.pick!=null&&D.stOpts[A.st.pick].v===D.stat;
+ const it=D.items[i],a=A.ans[i];
+ if(a.io===null)return false;
+ if(it.scrub)return a.io==="scrub"&&a.pick!=null&&ekey(it.opts[a.pick].ent)===ekey(it.ent);
+ if(!it.in)return a.io==="out";
+ if(a.io!=="in"||a.pick==null)return false;
+ const ok=rec?it.opts[a.pick].v===it.e:ekey(it.opts[a.pick].ent)===ekey(it.ent);
+ if(!ok)return false;
+ return !D.cat||(a.cat!==""&&it.c?it.c.includes(+a.cat):a.cat!==""&&it.b.includes(+a.cat));
+}
+function wsAll(D){return D.mode==="rec"?[-1,...D.items.keys()]:[...D.items.keys()]}
+function wsSums(D,A){
+ const t={PAY:0,DTA:0,PC:0,PD:0},rows={};
+ A.ans.forEach((a,i)=>{const it=D.items[i];if(a.io!=="in"||!it.in||a.pick==null)return;const v=eff(it.opts[a.pick].ent);
+  for(const f of Object.keys(t))t[f]+=v[f]||0;
+  const r=D.cat?(a.cat===""?"u":+a.cat):it.b[0];rows[r]=rows[r]||{PAY:0,DTA:0};rows[r].PAY+=v.PAY||0;rows[r].DTA+=v.DTA||0});
+ return{t,rows};
+}
+function updateWs(){
+ const ch=S.ch,D=chData(ch),A=S.wa[ch],rec=D.mode==="rec",dn=!!S.prog[ch];
+ let gaps=[],tableHtml="",tot=0;
+ if(rec){
+  tot=wsPickVal(D,A,-1)+D.other;A.ans.forEach((a,i)=>{tot+=wsPickVal(D,A,i)});
+  const rows=[`<tr class="b"><td>U.S. federal statutory rate</td><td>${fmt(wsPickVal(D,A,-1))}</td><td>${(wsPickVal(D,A,-1)/D.pti*100).toFixed(1)}%</td></tr>`];
+  A.ans.forEach((a,i)=>{const it=D.items[i];if(a.io==="in"&&it.in&&a.pick!=null){const v=it.opts[a.pick].v;rows.push(`<tr><td class="ind">${it.lab}</td><td>${fmt(v)}</td><td>${(v/D.pti*100).toFixed(1)}%</td></tr>`)}});
+  rows.push(`<tr><td class="ind dim">Rounding and other, given</td><td>${fmt(D.other)}</td><td>${(D.other/D.pti*100).toFixed(1)}%</td></tr>`);
+  const gap=D.tax-tot;
+  rows.push(`<tr class="t"><td>Total, your rec</td><td>${fmt(tot)}</td><td>${(tot/D.pti*100).toFixed(1)}%</td></tr><tr class="b"><td>Total provision, Worksheet 5</td><td>${fmt(D.tax)}</td><td>${(D.tax/D.pti*100).toFixed(1)}%</td></tr><tr class="chk"><td>Check: difference</td><td class="${gap===0?"z":""}">${gap===0?"0":fmt(gap)}</td><td></td></tr>`);
+  tableHtml=`<thead><tr><th></th><th>Amount</th><th>Percent</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+  gaps=[["Unexplained",gap]];$("ties").innerHTML="";
+ }else{
+  const r=tarfTable(D,A);tableHtml=r.html;gaps=r.gaps;
+  $("ties").innerHTML=gaps.map(([l,g2])=>`<span>${l}</span><b class="${g2===0?"ok":"no"}">${g2===0?"ties":fmt(g2)}</b>`).join("");
+ }
+ $("rf").innerHTML=tableHtml;
+ const totGap=gaps.reduce((s2,[,g2])=>s2+Math.abs(g2),0);
+ $("sGap").textContent=totGap===0?"0":n(totGap);$("sGap").classList.toggle("zero",totGap===0);
+ if(rec){document.querySelectorAll("#H-1 button").forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.k===A.st.pick);b.disabled=A.st.fixed||dn})}
+ A.ans.forEach((a,i)=>{const it=D.items[i];
+  $("H"+i).hidden=!(a.io==="in"||(a.io==="scrub"&&it.scrub));
+  document.querySelectorAll(`#H${i} button`).forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.k===a.pick);b.disabled=a.fixed||dn});
+  const c=$("C"+i);if(c){c.disabled=a.io==="out"||a.io==="scrub"||a.fixed||dn;c.value=a.cat}
+  document.querySelectorAll(`.io button[data-i="${i}"]`).forEach(b=>{b.setAttribute("aria-pressed",b.dataset.io===a.io);b.disabled=a.fixed||dn})});
+ const all=wsAll(D),done=all.filter(wsRight).length;
+ $("sBar").style.width=$("mBar").style.width=(done/all.length*100)+"%";
+ $("mGap").textContent=$("sGap").textContent;$("mGap").classList.toggle("zero",totGap===0);$("mDone").textContent=done+"/"+all.length;
+ $("sProg").textContent=totGap===0&&done<all.length?"The totals tie, but some lines are still off. Check the in/out calls and the "+(rec?"categories.":"rows."):"";
+ if(done===all.length&&!dn)winWs(ch,false);
+ save();
+}
+function tarfTable(D,A){
+ const {t,rows}=wsSums(D,A),cols=["PAY","DTA"],CN={PAY:"Income taxes payable / (receivable)",DTA:"Net deferred tax asset / (liability)"};
+ const head=`<thead><tr><th></th>${cols.map(c=>`<th>${CN[c]}</th>`).join("")}</tr></thead>`;
+ const body=[`<tr class="b"><td>Beginning balance</td>${cols.map(c=>`<td>${fmt(D.beg[c])}</td>`).join("")}</tr>`];
+ BK3.forEach((nm,r)=>{const x=rows[r]||{};body.push(`<tr><td>${nm}</td>${cols.map(c=>`<td class="${x[c]?"":"dim"}">${fmt(x[c]||0)}</td>`).join("")}</tr>`)});
+ if(rows.u)body.push(`<tr class="un"><td>No row chosen yet</td>${cols.map(c=>`<td>${fmt(rows.u[c])}</td>`).join("")}</tr>`);
+ const comp=c=>D.beg[c]+t[c];
+ body.push(`<tr class="t"><td>Ending balance, your rollforward</td>${cols.map(c=>`<td>${fmt(comp(c))}</td>`).join("")}</tr>`);
+ body.push(`<tr class="b"><td>Ending balance, per provision</td>${cols.map(c=>`<td>${fmt(D.end[c])}</td>`).join("")}</tr>`);
+ body.push(`<tr class="chk"><td>Check: difference</td>${cols.map(c=>{const g2=D.end[c]-comp(c);return`<td class="${g2===0?"z":""}">${g2===0?"0":fmt(g2)}</td>`}).join("")}</tr>`);
+ const gaps=[["Income taxes payable",D.end.PAY-comp("PAY")],["Net deferred taxes",D.end.DTA-comp("DTA")],["Current expense",D.rep.pc-t.PC],["Deferred expense",D.rep.pd-t.PD]];
+ const adj={PAY:0,PC:0},br=[];
+ D.items.forEach((it,i)=>{const a=A.ans[i];if(!it.scrub||a.io!=="scrub"||a.pick==null)return;const v=eff(it.opts[a.pick].ent);adj.PAY+=v.PAY||0;adj.PC+=v.PC||0;br.push(`<tr><td class="ind">Reclass: ${it.lab}</td><td>${fmt(v.PAY||0)}</td><td>${fmt(v.PC||0)}</td></tr>`)});
+ const gp=D.end.PAY-(D.gl.PAY+adj.PAY),gc=D.rep.pc-(D.gl.PC+adj.PC),zc=x=>`<td class="${x===0?"z":""}">${x===0?"0":fmt(x)}</td>`;
+ gaps.push(["TB to payable",gp],["TB to current expense",gc]);
+ const bridge=`<tr class="h"><td>Client trial balance to provision</td><td>Income taxes payable</td><td>Current expense</td></tr><tr class="b"><td>Ending per client TB</td><td>${fmt(D.gl.PAY)}</td><td>${fmt(D.gl.PC)}</td></tr>${br.join("")||`<tr><td class="ind dim">No reclasses yet</td><td class="dim">–</td><td class="dim">–</td></tr>`}<tr class="t"><td>After your reclasses</td><td>${fmt(D.gl.PAY+adj.PAY)}</td><td>${fmt(D.gl.PC+adj.PC)}</td></tr><tr class="b"><td>Per provision</td><td>${fmt(D.end.PAY)}</td><td>${fmt(D.rep.pc)}</td></tr><tr class="chk"><td>Check: difference</td>${zc(gp)}${zc(gc)}</tr>`;
+ return{html:head+`<tbody>${body.join("")}${bridge}</tbody>`,gaps,t};
+}
+function wsExplain(i){const D=chData(S.ch);if(i<0)return`${n(D.pti)} × 21% = ${n(D.stat)}.`;const it=D.items[i];if(it.scrub)return it.why;return it.in?it.why+(D.cat?` ${D.mode==="rec"?"Category":"Row"}: ${D.mode==="rec"?CAT[it.c[0]]:BK3[it.b[0]]}.`:""):"Not in the "+(D.mode==="rec"?"rec":"rollforward")+". "+it.why}
+function wsWhy(i){
+ const D=chData(S.ch),A=S.wa[S.ch],rec=D.mode==="rec";
+ if(i<0)return A.st.pick==null?"Pick a calculation.":(D.stOpts[A.st.pick].why||"Not this one.");
+ const it=D.items[i],a=A.ans[i];
+ if(it.scrub){if(a.io==="out")return "Not in TARF isn't enough. This is sitting in the client's tax accounts, so the TB includes it. Reclass it out so the TB ties to the provision.";if(a.io==="in")return "Not an income tax. It was posted into the tax accounts by mistake, so it has to be reclassed out, not rolled forward.";return a.pick==null?"Pick an entry.":(it.opts[a.pick].why||"Not this entry.")}
+ if(!it.in)return a.io==="scrub"?"Nothing to reclass. This never touched the tax accounts. "+it.why:"Not "+(rec?"a rate item":"a TARF item")+". "+it.why;
+ if(a.io==="scrub")return "This is an income tax item, so it stays in the rollforward.";
+ if(a.io==="out")return rec?"This one does move the rate. Permanent items, credits, rate differentials, cross-border items and valuation allowance changes all belong in the rec.":"This one moves an income tax account. Provision, payments, deferred items and credit carryforwards all belong in the rollforward.";
+ const m=[],rightV=a.pick!=null&&(rec?it.opts[a.pick].v===it.e:ekey(it.opts[a.pick].ent)===ekey(it.ent));
+ if(a.pick==null)m.push(rec?"Pick a calculation.":"Pick an entry.");else if(!rightV)m.push(it.opts[a.pick].why||"Not this one.");
+ const cs=it.c||it.b;
+ if(D.cat&&!(a.cat!==""&&cs.includes(+a.cat)))m.push(a.cat===""?(rec?"Choose a category.":"Choose a row."):m.length?(it.catWhy&&rec?"Category: "+it.catWhy:"The "+(rec?"category":"row")+" isn't right either."):(it.catWhy&&rec?"The calculation is right, but not the category. "+it.catWhy:"The "+(rec?"calculation":"entry")+" is right, but not the "+(rec?"category":"row")+"."));
+ return m.join(" ");
+}
+$("lines").addEventListener("click",e=>{if(S.ch<6||S.prog[S.ch])return;
+ const D=chData(S.ch),A=S.wa[S.ch],io=e.target.closest(".io button"),ch=e.target.closest(".ch button");
+ if(io){const i=+io.dataset.i,a=A.ans[i];if(a.io!==io.dataset.io){a.pick=null;if(io.dataset.io!=="in")a.cat=""}a.io=io.dataset.io;wsClear(i);updateWs();return}
+ if(ch){const i=+ch.dataset.i,k=+ch.dataset.k;if(i<0)A.st.pick=k;else A.ans[i].pick=k;wsClear(i);updateWs()}
+});
+$("lines").addEventListener("change",e=>{const t=e.target;if(S.ch<6||t.tagName!=="SELECT")return;const i=+t.dataset.i;S.wa[S.ch].ans[i].cat=t.value;wsClear(i);updateWs()});
+const wsClear=i=>{const L=$("L"+i);if(L){L.classList.remove("bad");$("W"+i).hidden=true}};
+function wsCheck(){
+ const ch=S.ch,D=chData(ch),A=S.wa[ch];let bad=0,open=0,neu=0;
+ wsAll(D).forEach(i=>{const L=$("L"+i);const touched=i<0?A.st.pick!=null:A.ans[i].io!==null;
+  if(!touched){open++;return}
+  if(wsRight(i))L.classList.add("ok");else{L.classList.add("bad");bad++;neu+=seenErr(ch+":"+i+":"+JSON.stringify(i<0?A.st.pick:[A.ans[i].io,A.ans[i].pick,A.ans[i].cat]));const w=$("W"+i);w.hidden=false;w.textContent=wsWhy(i)}});
+ S.errs+=neu;$("errs").textContent=S.errs;$("msg").className="msg";
+ $("msg").textContent=bad?`${bad} line${bad>1?"s":""} off${neu<bad?` (${bad-neu} already counted)`:""}. ${open} untouched.`:`Everything you've worked so far is right. ${open} line${open===1?"":"s"} to go.`;save();
+}
+function wsHint(){
+ const ch=S.ch,D=chData(ch),A=S.wa[ch],rec=D.mode==="rec";
+ const i=wsAll(D).find(k=>!wsRight(k));if(i===undefined)return;
+ const L=$("L"+i);L.classList.remove("bad","ok");L.classList.add("hint");
+ if(i<0)Object.assign(A.st,{pick:D.stOpts.findIndex(o=>o.v===D.stat),fixed:true});
+ else{const it=D.items[i];Object.assign(A.ans[i],{io:it.scrub?"scrub":it.in?"in":"out",pick:(it.in||it.scrub)?it.opts.findIndex(o=>rec?o.v===it.e:ekey(o.ent)===ekey(it.ent)):null,cat:it.in?String((it.c||it.b)[0]):"",fixed:true})}
+ const w=$("W"+i);w.hidden=false;w.textContent=wsExplain(i);
+ S.hints++;$("hints").textContent=S.hints;updateWs();
+}
+function winWs(ch,again){
+ const D=chData(ch),A=S.wa[ch],rec=D.mode==="rec";if(!again)record(ch);S.quiet=again;
+ document.querySelectorAll("#lines .ln").forEach(l=>{if(!l.classList.contains("hint"))l.classList.add("ok");l.classList.remove("bad")});
+ document.querySelectorAll("#lines button,#lines select").forEach(x=>x.disabled=true);
+ const last=ch===NP;
+ $("msg").className="msg win";
+ $("msg").textContent=last?`Case complete. Total time ${$("time").textContent}, ${S.hints} hint${S.hints===1?"":"s"}, ${S.errs} error${S.errs===1?"":"s"}.`:`Worksheet ${wnum(ch)} is completed.`;
+ const row=([l,v],i,a)=>`<tr${i===a.length-1?' class="t"':""}><td>${l}</td><td>${v}</td></tr>`;
+ let t1;
+ if(rec){
+  const th=D.stat*.05,rows=[`<tr><td class="cat">U.S. federal statutory tax rate</td><td>${fmt(D.stat)}</td><td>${(D.stat/D.pti*100).toFixed(1)}%</td><td></td></tr>`];
+  CAT.forEach((cn,ci)=>{const its=D.items.map((it,i)=>[it,A.ans[i]]).filter(([it,a])=>it.in&&(D.cat?a.cat!==""&&+a.cat===ci:it.c[0]===ci));if(!its.length)return;
+   const sum=its.reduce((s2,[it])=>s2+it.e,0);
+   rows.push(`<tr><td class="cat">${cn}</td><td>${fmt(sum)}</td><td>${(sum/D.pti*100).toFixed(1)}%</td><td>${Math.abs(sum)>=th?"≥5%":""}</td></tr>`);
+   if(its.length>1)its.forEach(([it])=>rows.push(`<tr class="sub"><td class="ind">${it.lab}</td><td>${fmt(it.e)}</td><td>${(it.e/D.pti*100).toFixed(1)}%</td><td>${Math.abs(it.e)>=th?"≥5%":""}</td></tr>`))});
+  rows.push(`<tr><td class="cat">Rounding and other</td><td>${fmt(D.other)}</td><td>${(D.other/D.pti*100).toFixed(1)}%</td><td></td></tr><tr class="t"><td>Effective tax rate</td><td>${fmt(D.tax)}</td><td>${(D.tax/D.pti*100).toFixed(1)}%</td><td></td></tr>`);
+  t1=`<thead><tr><th>Reconciling item</th><th>Amount</th><th>Percent</th><th>5% test</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+ }else t1=tarfTable(D,A).html;
+ let t2;
+ if(rec)t2=`<thead><tr><th>What carries forward</th><th>Amount</th></tr></thead><tbody>${D.carry.map(row).join("")}</tbody>`;
+ else{
+  const {t}=tarfTable(D,A);
+  t2=`<thead><tr><th>Where it lands</th><th>Amount</th></tr></thead><tbody>${[["Current income tax expense",fmt(t.PC)],["Deferred income tax expense (benefit)",fmt(t.PD)],["Total provision, ties to the rate rec",fmt(t.PC+t.PD)]].map(row).join("")}</tbody>`;
+ }
+ showDisc("Worksheet "+wnum(ch)+" completed",rec?"Here is your rate reconciliation in the ASU 2023-09 tabular format. Lines marked ≥5% are at or above 5% of the statutory tax amount.":"Every worksheet ties out. Current plus deferred expense equals the total provision, the rate reconciliation explains the ETR, and the rollforward lands on the ending balances.",t1,t2,
+  last?"Case complete":"Next: "+D.next,last?bestLine():D.nextT,last?0:nextOf(ch),ch);
+ renderChaps();
+}
+/* ----- shared ----- */
+function showDisc(h,p,t1,t2,nh,np,nextCh,ch){
+ if(ch&&!S.quiet&&(!nextCh||ch===6))celebrate(nextCh?60:140);
+ $("dH").textContent=h;$("dP").textContent=p;$("dTbl").innerHTML=t1;$("dSum").innerHTML=t2;$("nxH").textContent=nh;$("nxP").textContent=np;
+ $("cont").style.display=nextCh?"":"none";$("cont").textContent="Continue to Worksheet "+wnum(nextCh);$("cont").dataset.c=nextCh||"";
+ $("copyRes").style.display=nextCh?"none":"";
+ $("disc").classList.add("on");
+}
+$("cont").onclick=()=>{const c=+$("cont").dataset.c;if(c){showChapter(c,true);window.scrollTo({top:0,behavior:"smooth"})}};
+$("chaps").addEventListener("click",e=>{const li=e.target.closest("li[data-c]");if(!li)return;const c=+li.dataset.c;if(c!==S.ch&&reach(c))showChapter(c,false)});
+$("chaps").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("li[data-c]");if(li){e.preventDefault();li.click()}}});
+$("hint").onclick=()=>{
+ if(S.ch===1){if(S.prog[1])return;
+  const i=S.items.findIndex((_,k)=>!lineRight(k));if(i<0)return;
+  const L=$("L"+i);L.classList.remove("bad","ok");L.classList.add("hint");
+  const it=S.items[i],a=S.ans[i];Object.assign(a,{cls:it.cls,pick:it.opts.findIndex(o=>o.v===it.adj),fixed:true});
+  const w=$("W"+i);w.hidden=false;w.textContent=it.why;S.hints++;$("hints").textContent=S.hints;update1();return}
+ if(S.prog[S.ch])return;
+ if(S.ch>=6){wsHint();return}
+ const ch=S.ch,D=chData(ch),T=S.st[ch];if(T.i>=D.steps.length)return;
+ T.h[T.i]=1;T.i++;S.hints++;if(T.i>=D.steps.length){renderSteps();winStep(ch,false)}else renderSteps();save()};
+// Every case keeps its own save, so switching never loses work.
+$("new").onclick=()=>openCase(randCase(),S.diff);
+$("again").onclick=()=>{openCase(randCase(),S.diff);window.scrollTo({top:0,behavior:"smooth"})};
+document.querySelectorAll(".bar .seg button[data-d]").forEach(b=>b.onclick=()=>{if(b.dataset.d!==S.diff)openCase(S.no,b.dataset.d)});
+document.querySelectorAll(".case .seg button[data-s]").forEach(b=>b.onclick=()=>{if(b.dataset.s!==S.scope)openCase(S.no,S.diff,b.dataset.s)});
+$("caseF").onsubmit=e=>{e.preventDefault();const v=parseInt($("caseIn").value,10);if(v>0&&v<10000000)openCase(v,S.diff)};
+$("saves").addEventListener("click",e=>{const li=e.target.closest("li[data-k]");if(!li)return;const[no,diff,sc]=li.dataset.k.split("|");openCase(+no,diff,sc);window.scrollTo({top:0,behavior:"smooth"})});
+const caseLink=()=>location.href.split("#")[0]+"#case="+S.no+"&lvl="+S.diff+"&scope="+S.scope;
+const shareText=()=>`Make Tax Provision Fun · Case #${S.no} (${SCN[S.scope]}, ${S.diff[0].toUpperCase()+S.diff.slice(1)}) · Full provision built in ${$("time").textContent} with ${S.hints} hint${S.hints===1?"":"s"} and ${S.errs} error${S.errs===1?"":"s"}. ${caseLink()}`;
+const copy=(t,btn)=>{const old=btn.textContent;const ok=()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent=old,1400)};try{navigator.clipboard.writeText(t).then(ok,()=>{window.prompt("Copy this:",t)})}catch(e){window.prompt("Copy this:",t)}};
+$("copyLink").onclick=()=>copy(caseLink(),$("copyLink"));
+$("copyRes").onclick=()=>copy(shareText(),$("copyRes"));
+function tick(){const s=allDone()?S.prog[NP].t:Math.floor(elapsed()/1000);$("time").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+setInterval(tick,1000);
+const SKEY="prov-saves-v3",BKEY="prov-best-v1",MAXS=12;
+const ck=(no,diff,sc)=>no+"|"+diff+"|"+sc;
+const readJ=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const writeJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function getSave(no,diff,sc){return readJ(SKEY)[ck(no,diff,sc)]||null}
+function save(){if(!S.items)return;const all=readJ(SKEY),k=ck(S.no,S.diff,S.scope);
+ all[k]={no:S.no,diff:S.diff,scope:S.scope,ch:S.ch,prog:S.prog,ans:S.ans,st:S.st,wa:S.wa,hints:S.hints,errs:S.errs,seen:S.seen,elapsed:elapsed(),ts:Date.now()};
+ const ks=Object.keys(all).sort((a,b)=>all[b].ts-all[a].ts);ks.slice(MAXS).forEach(x=>delete all[x]);
+ writeJ(SKEY,all);try{localStorage.setItem("prov-last",k)}catch(e){}renderSaves()}
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function saveBest(){const b=readJ(BKEY),k=S.diff+"|"+S.scope,t=Math.floor(elapsed()/1000),cur=b[k];
+ S.newBest=!cur||t<cur.t;if(S.newBest){b[k]={t,h:S.hints,e:S.errs,no:S.no};writeJ(BKEY,b)}S.prevBest=cur||null}
+function bestLine(){const b=readJ(BKEY)[S.diff+"|"+S.scope];
+ if(S.newBest)return`New personal best for ${SCN[S.scope]}, ${S.diff}: ${mmss(b.t)}.`+(S.prevBest?` Your previous best was ${mmss(S.prevBest.t)}.`:"")+" Share it, or try another case.";
+ return b?`Your best for ${SCN[S.scope]}, ${S.diff} is ${mmss(b.t)} on case #${b.no}. Try another case to beat it.`:"Share your result, or try another case at a different level."}
+function renderSaves(){const all=readJ(SKEY),ks=Object.keys(all).sort((a,b)=>all[b].ts-all[a].ts).slice(0,6);
+ $("saves").innerHTML=ks.map(k=>{const v=all[k],chs=v.scope==="dom"?[1,2,3,6,7]:[1,2,3,4,5,6,7],dn=chs.filter(c=>v.prog&&v.prog[c]).length,cur=k===ck(S.no,S.diff,S.scope);
+  return`<li data-k="${k}" class="${cur?"cur":""}" role="button" tabindex="0"><b>#${v.no} · ${SCN[v.scope]} · ${v.diff[0].toUpperCase()+v.diff.slice(1)}</b><span>${dn===chs.length?"✓ "+mmss(v.prog[7].t):dn+"/"+chs.length+" done"}</span></li>`}).join("")||`<li><span>No saved cases yet</span></li>`;
+ const b=readJ(BKEY),rows=[];for(const sc of["dom","multi"])for(const df of["easy","medium","hard"]){const x=b[df+"|"+sc];if(x)rows.push(`<span>Best, ${SCN[sc]} ${df}</span><b>${mmss(x.t)}</b>`)}
+ $("bests").innerHTML=rows.join("")}
+// Start fresh: clears saved cases and best times. Two taps, so nobody clears by accident.
+let resetT=0;
+$("reset").onclick=()=>{const b=$("reset");
+ if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to clear all saved cases and best times";clearTimeout(resetT);resetT=setTimeout(()=>{b.classList.remove("arm");b.textContent="Start fresh"},4000);return}
+ clearTimeout(resetT);b.classList.remove("arm");b.textContent="Start fresh";
+ try{localStorage.removeItem(SKEY);localStorage.removeItem(BKEY);localStorage.removeItem("prov-last")}catch(e){}
+ S.items=null;openCase(S.no,S.diff,S.scope);
+ $("msg").className="msg win";$("msg").textContent="Records cleared. Fresh start, same case.";window.scrollTo({top:0,behavior:"smooth"})};
+$("saves").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("li[data-k]");if(li){e.preventDefault();li.click()}}});
+function celebrate(N){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const cv=$("conf"),cx=cv.getContext("2d"),W=cv.width=innerWidth,H=cv.height=innerHeight,cs=getComputedStyle(document.documentElement);
+ const col=isNight()?["#e0a15c","#f2c98f","#e6ddce","#b9773a","#8a5a2b"]:["#1d2bd8","#8f99ff","#14110f","#c9cdf7","#ffffff"],P=Array.from({length:N||140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:col[Math.floor(Math.random()*col.length)],a:Math.random()*6,s:(Math.random()-.5)*.3}));
+ let f=0;(function step(){cx.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.globalAlpha=Math.max(0,1-f/150);cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()});
+  if(++f<150)requestAnimationFrame(step);else cx.clearRect(0,0,W,H)})()}
+function parseHash(){const m=location.hash.match(/case=(\d+)/),l=location.hash.match(/lvl=(easy|medium|hard)/),sc=location.hash.match(/scope=(dom|multi)/);return m?{no:+m[1],diff:l?l[1]:S.diff,scope:sc?sc[1]:"multi"}:null}
+window.addEventListener("hashchange",()=>{const h=parseHash();if(h&&(h.no!==S.no||h.diff!==S.diff||h.scope!==S.scope))openCase(h.no,h.diff,h.scope)});
+// Night mode: follows the device until the player picks, then remembers the choice.
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const isNight=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+function paintTheme(){const nt=isNight();$("theme").innerHTML=(nt?SUN:MOON)+(nt?"Day mode":"Night mode");$("theme").setAttribute("aria-pressed",nt);
+ document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=nt?"#15120e":"#ffffff")}
+try{const t=localStorage.getItem("prov-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+$("theme").onclick=()=>{const t=isNight()?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("prov-theme",t)}catch(e){}paintTheme()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme);
+new MutationObserver(paintTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+paintTheme();
+(function init(){
+ // carry an old single-slot save forward
+ try{const old=JSON.parse(localStorage.getItem("prov-save-v2"));if(old&&old.no&&LV[old.diff]){const all=readJ(SKEY),k=ck(old.no,old.diff,"multi");if(!all[k]){all[k]={...old,scope:"multi",ts:Date.now()};writeJ(SKEY,all);localStorage.setItem("prov-last",k)}localStorage.removeItem("prov-save-v2")}}catch(e){}
+ const h=parseHash();let last=null;try{last=localStorage.getItem("prov-last")}catch(e){}
+ const lv=last&&readJ(SKEY)[last];
+ if(h)openCase(h.no,h.diff,h.scope);
+ else if(lv)openCase(lv.no,lv.diff,lv.scope);
+ else openCase(randCase(),S.diff,S.scope);
+ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
